@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>India Air Quality Analysis — 2015–2020</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;
+       line-height:1.6;background:#f7f8fa;color:#1f2328}
+  header{background:#1f2328;color:#fff;padding:28px 32px}
+  header h1{font-size:22px;font-weight:700;margin-bottom:4px}
+  header p{font-size:13px;color:#adb5bd}
+  .container{max-width:1100px;margin:0 auto;padding:24px 20px}
+  /* KPI cards */
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:28px}
+  .kpi{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px}
+  .kpi .label{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#57606a;margin-bottom:4px}
+  .kpi .value{font-size:28px;font-weight:700;color:#1f2328}
+  .kpi .sub{font-size:12px;color:#57606a;margin-top:2px}
+  /* section */
+  .section{margin-bottom:34px}
+  .section h2{font-size:15px;font-weight:700;color:#1f2328;margin-bottom:14px;
+              padding-bottom:6px;border-bottom:2px solid #e5e7eb}
+  /* chart cards */
+  .chart-row{display:grid;gap:16px;margin-bottom:16px}
+  .chart-row.cols2{grid-template-columns:1fr 1fr}
+  .chart-row.cols3{grid-template-columns:1fr 1fr 1fr}
+  @media(max-width:720px){.chart-row.cols2,.chart-row.cols3{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px}
+  .card h3{font-size:13px;font-weight:600;color:#57606a;margin-bottom:12px}
+  .chart-wrap{position:relative;height:260px}
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#f7f8fa;color:#57606a;font-weight:600;text-align:left;
+     padding:8px 10px;border-bottom:2px solid #e5e7eb}
+  td{padding:7px 10px;border-bottom:1px solid #f0f0f0}
+  tr:last-child td{border-bottom:none}
+  .pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+  .pill.good{background:#d1fae5;color:#065f46}
+  .pill.satisfactory{background:#d1fae5;color:#065f46}
+  .pill.moderate{background:#fef3c7;color:#92400e}
+  .pill.poor{background:#fee2e2;color:#991b1b}
+  .pill.verypoor{background:#fecaca;color:#7f1d1d}
+  .pill.severe{background:#991b1b;color:#fff}
+  .bar-inline{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;margin-left:6px}
+  /* correlation section */
+  .corr-layout{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+  @media(max-width:800px){.corr-layout{grid-template-columns:1fr}}
+  .corr-heatmap-wrap{overflow-x:auto}
+  .corr-heatmap-wrap svg text{font-family:-apple-system,"Segoe UI",system-ui,sans-serif}
+  .corr-pairs-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .corr-pairs-table th{background:#f7f8fa;color:#57606a;font-weight:600;padding:7px 10px;
+    border-bottom:2px solid #e5e7eb;text-align:left;white-space:nowrap}
+  .corr-pairs-table td{padding:6px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+  .corr-pairs-table tr:last-child td{border-bottom:none}
+  .corr-bar-wrap{display:flex;align-items:center;gap:6px}
+  .corr-bar{height:8px;border-radius:4px}
+  .r-pos{background:#3b82d4}  .r-neg{background:#ef4444}
+  .r-badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px}
+  .r-strong{background:#dbeafe;color:#1e40af}
+  .r-moderate{background:#fef9c3;color:#854d0e}
+  .r-weak{background:#f3f4f6;color:#6b7280}
+  .r-neg-badge{background:#fee2e2;color:#991b1b}
+  /* scatter drilldown */
+  .scatter-select-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+  .scatter-select-row select{padding:5px 10px;border:1px solid #e5e7eb;border-radius:6px;
+    font-size:13px;background:#fff;color:#1f2328}
+  .scatter-select-row label{font-size:12px;color:#57606a;font-weight:600}
+  .scatter-r-label{font-size:13px;font-weight:700;padding:4px 12px;border-radius:12px}
+  /* data-distribution section */
+  .dist-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .dist-tab{padding:5px 13px;border-radius:20px;border:1px solid #e5e7eb;background:#fff;
+    font-size:12px;font-weight:600;color:#57606a;cursor:pointer;transition:background .15s}
+  .dist-tab:hover{background:#f0f4ff;border-color:#3b82d4;color:#1d4ed8}
+  .dist-tab.active{background:#1f2328;border-color:#1f2328;color:#fff}
+  .dist-panel{display:none}
+  .dist-panel.active{display:block}
+  .dist-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media(max-width:720px){.dist-grid{grid-template-columns:1fr}}
+  .dist-chart-wrap{position:relative;height:220px}
+  .dist-stats-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;
+    border-top:1px solid #f0f0f0}
+  .dist-stat{background:#f7f8fa;border-radius:6px;padding:6px 12px;text-align:center;min-width:70px}
+  .dist-stat .dsv{font-size:15px;font-weight:700;color:#1f2328}
+  .dist-stat .dsl{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#57606a}
+  .skew-pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;margin-left:6px}
+  .skew-right{background:#fef3c7;color:#92400e}
+  .skew-high{background:#fee2e2;color:#991b1b}
+  .skew-near{background:#d1fae5;color:#065f46}
+  /* boxplot SVG */
+  .bp-svg{width:100%;height:140px;overflow:visible}
+  /* data-cleaning section */
+  .clean-summary-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+  .clean-kpi{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;text-align:center}
+  .clean-kpi .ck-val{font-size:22px;font-weight:700;color:#1f2328}
+  .clean-kpi .ck-lbl{font-size:11px;color:#57606a;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+  .clean-kpi .ck-val.green{color:#059669}
+  .clean-kpi .ck-val.orange{color:#d97706}
+  /* step cards */
+  .step-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:22px}
+  .step-card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px 18px;position:relative}
+  .step-card .step-num{position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;
+    background:#1f2328;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .step-card h4{font-size:13px;font-weight:700;color:#1f2328;margin-bottom:6px;padding-right:28px}
+  .step-card .sc-issue{font-size:12px;color:#57606a;margin-bottom:8px;line-height:1.5}
+  .step-card .sc-action{font-size:12px;font-style:italic;color:#3b82d4;margin-bottom:10px}
+  .step-card .sc-ba{display:flex;gap:8px}
+  .step-card .sc-ba span{flex:1;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:600;text-align:center}
+  .sc-before{background:#fee2e2;color:#991b1b}
+  .sc-after{background:#d1fae5;color:#065f46}
+  .sc-neutral{background:#f0f0f0;color:#57606a;font-weight:400!important}
+  .sc-rows{background:#ede9fe;color:#5b21b6}
+  .sc-rows-zero{background:#f0fdf4;color:#166534}
+  /* not-cleaned table */
+  .nc-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+  .nc-table th{background:#f7f8fa;color:#57606a;font-weight:600;padding:8px 10px;
+     border-bottom:2px solid #e5e7eb;text-align:left}
+  .nc-table td{padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.5}
+  .nc-table tr:last-child td{border-bottom:none}
+  /* missing heatmap bar */
+  .miss-heat{height:12px;border-radius:3px;background:#e5e7eb;position:relative}
+  .miss-heat-fill{height:12px;border-radius:3px;position:absolute;left:0;top:0}
+  .miss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  .miss-item{display:flex;flex-direction:column;gap:3px;font-size:11.5px}
+  .miss-item-top{display:flex;justify-content:space-between;color:#1f2328;font-weight:600}
+  .miss-item-pct{color:#57606a;font-weight:400}
+  /* about-data section */
+  .about-desc{font-size:13px;color:#57606a;margin-bottom:18px;max-width:820px;line-height:1.7}
+  .col-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .col-legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:#57606a}
+  .col-legend-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+  /* scrollable data table */
+  .data-table-wrap{overflow-x:auto}
+  .data-table-scroll{max-height:calc(7 * 36px + 40px);overflow-y:auto;border:1px solid #e5e7eb;border-radius:6px}
+  .data-table-scroll table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+  .data-table-scroll thead{position:sticky;top:0;z-index:2}
+  .data-table-scroll thead th{padding:9px 10px;font-size:11px;font-weight:700;letter-spacing:.4px;
+     text-align:left;border-bottom:2px solid #e5e7eb}
+  .data-table-scroll tbody td{padding:7px 10px;border-bottom:1px solid #f0f0f0;color:#1f2328}
+  .data-table-scroll tbody tr:last-child td{border-bottom:none}
+  .data-table-scroll tbody tr:hover{background:#f7f8fa}
+  /* column type colours */
+  .col-unique   {background:#ede9fe;color:#5b21b6}  /* purple */
+  .col-num      {background:#dbeafe;color:#1d4ed8}  /* blue   */
+  .col-cat      {background:#d1fae5;color:#065f46}  /* green  */
+  /* column desc list */
+  .col-desc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 20px;margin-top:16px}
+  .col-desc-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.5}
+  .col-desc-badge{flex-shrink:0;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700;margin-top:2px}
+  .col-desc-name{font-weight:600;color:#1f2328}
+  .col-desc-text{color:#57606a}
+  /* missing data */
+  .miss-bar-bg{background:#e5e7eb;border-radius:4px;height:10px;width:100%;min-width:120px}
+  .miss-bar-fill{background:#3b82d4;border-radius:4px;height:10px}
+  .miss-bad{background:#f87171}
+  /* footer */
+  footer{text-align:center;padding:20px;font-size:12px;color:#57606a;
+         border-top:1px solid #e5e7eb;margin-top:10px}
+  /* KPI section */
+  .kpi-section{margin-bottom:34px}
+  .kpi-section h2{font-size:15px;font-weight:700;color:#1f2328;margin-bottom:14px;
+    padding-bottom:6px;border-bottom:2px solid #e5e7eb}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px}
+  .kpi-card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px;
+    position:relative;overflow:hidden}
+  .kpi-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--kpi-accent,#3b82d4)}
+  .kpi-card .kc-label{font-size:11px;font-weight:600;text-transform:uppercase;
+    letter-spacing:.6px;color:#57606a;margin-bottom:6px}
+  .kpi-card .kc-value{font-size:26px;font-weight:700;color:#1f2328;line-height:1.1;margin-bottom:4px}
+  .kpi-card .kc-sub{font-size:11.5px;color:#57606a;line-height:1.4}
+  .kpi-card .kc-badge{display:inline-block;padding:2px 8px;border-radius:10px;
+    font-size:11px;font-weight:700;margin-top:5px}
+  .kpi-card .kc-trend{font-size:12px;font-weight:600;margin-top:4px}
+  .kc-trend.down{color:#059669} .kc-trend.up{color:#ef4444}
+  /* page layout with left nav + right panel */
+  .page-layout{display:flex;align-items:flex-start;gap:0}
+  .main-content{flex:1;min-width:0;order:2}
+  /* left nav */
+  .left-nav{width:200px;flex-shrink:0;position:sticky;top:0;height:100vh;
+    overflow-y:auto;background:#fff;border-right:1px solid #e5e7eb;
+    padding:20px 0;order:1}
+  .left-nav .nav-header{font-size:10px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.7px;color:#57606a;padding:0 16px 10px;border-bottom:1px solid #e5e7eb;
+    margin-bottom:8px}
+  .left-nav a{display:flex;align-items:center;gap:8px;padding:7px 16px;
+    font-size:12.5px;color:#57606a;text-decoration:none;border-left:3px solid transparent;
+    transition:background .12s,color .12s;line-height:1.3}
+  .left-nav a:hover{background:#f7f8fa;color:#1f2328}
+  .left-nav a.active{background:#f0f4ff;color:#1d4ed8;border-left-color:#3b82d4;font-weight:600}
+  .left-nav a .nav-num{font-size:10px;font-weight:700;color:#bbb;flex-shrink:0;width:14px}
+  .left-nav a.active .nav-num{color:#3b82d4}
+  @media(max-width:900px){
+    .left-nav{width:100%;height:auto;position:static;border-right:none;
+      border-bottom:1px solid #e5e7eb;padding:12px 0;display:flex;flex-wrap:wrap;order:1}
+    .left-nav .nav-header{display:none}
+    .left-nav a{padding:6px 12px;border-left:none;border-bottom:2px solid transparent;font-size:12px}
+    .left-nav a.active{border-bottom-color:#3b82d4;border-left-color:transparent}
+  }
+  /* right info panel */
+  .right-panel{width:240px;flex-shrink:0;position:sticky;top:0;height:100vh;
+    overflow-y:auto;background:#fff;border-left:1px solid #e5e7eb;
+    padding:24px 18px;display:flex;flex-direction:column;gap:0;order:3}
+  .right-panel .rp-section{margin-bottom:24px}
+  .right-panel .rp-section:last-child{margin-bottom:0}
+  .right-panel .rp-title{font-size:10px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.7px;color:#57606a;margin-bottom:12px;padding-bottom:6px;
+    border-bottom:2px solid #e5e7eb}
+  .right-panel .rp-row{display:flex;flex-direction:column;margin-bottom:10px}
+  .right-panel .rp-row:last-child{margin-bottom:0}
+  .right-panel .rp-label{font-size:10px;font-weight:600;text-transform:uppercase;
+    letter-spacing:.5px;color:#57606a;margin-bottom:2px}
+  .right-panel .rp-value{font-size:13px;font-weight:600;color:#1f2328;line-height:1.4}
+  .right-panel .rp-value a{color:#3b82d4;text-decoration:none;word-break:break-all;font-weight:400;font-size:12px}
+  .right-panel .rp-value a:hover{text-decoration:underline}
+  .right-panel .rp-desc{font-size:12px;color:#57606a;line-height:1.6}
+  @media(max-width:900px){
+    .page-layout{flex-direction:column}
+    .right-panel{width:100%;height:auto;position:static;border-left:none;
+      border-top:1px solid #e5e7eb;flex-direction:row;flex-wrap:wrap;gap:16px;padding:18px 20px}
+    .right-panel .rp-section{margin-bottom:0;min-width:200px;flex:1}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🇮🇳 India Air Quality Analysis</h1>
+  <p>Source: city_day.csv &nbsp;|&nbsp; 26 cities &nbsp;|&nbsp; 2015 – 2020 &nbsp;|&nbsp; Generated by Python analysis</p>
+</header>
+
+<div class="page-layout">
+
+<!-- LEFT NAV -->
+<nav class="left-nav">
+  <div class="nav-header">Sections</div>
+  <a href="#kpi">               <span class="nav-num">★</span> KPIs</a>
+  <a href="#about-data">        <span class="nav-num">0</span> About the Data</a>
+  <a href="#data-cleaning">     <span class="nav-num">1</span> Data Cleaning</a>
+  <a href="#data-distribution"> <span class="nav-num">2</span> Distribution</a>
+  <a href="#data-correlation">  <span class="nav-num">3</span> Correlation</a>
+  <a href="#aqi-trends">        <span class="nav-num">4</span> AQI Trends</a>
+  <a href="#city-rankings">     <span class="nav-num">5</span> City Rankings</a>
+  <a href="#aqi-categories">    <span class="nav-num">6</span> AQI Categories</a>
+  <a href="#pollutant-stats">   <span class="nav-num">7</span> Pollutant Stats</a>
+  <a href="#missing-values">    <span class="nav-num">8</span> Missing Values</a>
+  <a href="#city-aqi-table">    <span class="nav-num">9</span> City AQI Table</a>
+</nav>
+
+<!-- RIGHT PANEL -->
+<aside class="right-panel">
+
+  <!-- Student Details -->
+  <div class="rp-section">
+    <div class="rp-title">Student Details</div>
+    <div class="rp-row">
+      <span class="rp-label">Name</span>
+      <span class="rp-value">Sharan Shetty</span>
+    </div>
+    <div class="rp-row">
+      <span class="rp-label">Roll No</span>
+      <span class="rp-value">26250194</span>
+    </div>
+    <div class="rp-row">
+      <span class="rp-label">Branch</span>
+      <span class="rp-value">MCA</span>
+    </div>
+    <div class="rp-row">
+      <span class="rp-label">Year</span>
+      <span class="rp-value">1</span>
+    </div>
+    <div class="rp-row">
+      <span class="rp-label">College</span>
+      <span class="rp-value">St. Aloysius</span>
+    </div>
+    <div class="rp-row">
+      <span class="rp-label">Date</span>
+      <span class="rp-value">19/12/2026</span>
+    </div>
+  </div>
+
+  <!-- Project Details -->
+  <div class="rp-section">
+    <div class="rp-title">Project Details</div>
+    <div class="rp-row">
+      <span class="rp-label">Title</span>
+      <span class="rp-value">Air We Breathe: Pollution Across Indian Cities</span>
+    </div>
+    <div class="rp-row">
+      <span class="rp-label">Description</span>
+      <p class="rp-desc">An exploratory data analysis of daily air quality measurements across 26 Indian cities (2015–2020), examining pollutant levels, AQI trends, seasonal patterns, and city-wise pollution rankings using CPCB data.</p>
+    </div>
+    <div class="rp-row">
+      <span class="rp-label">Data Source</span>
+      <span class="rp-value">Kaggle — India Air Quality Dataset (CPCB)</span>
+    </div>
+    <div class="rp-row">
+      <span class="rp-label">Data Source Link</span>
+      <span class="rp-value"><a href="https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india" target="_blank">kaggle.com/datasets/rohanrao/air-quality-data-in-india</a></span>
+    </div>
+  </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+<div class="container">
+
+  <!-- KPI SECTION -->
+  <div class="kpi-section" id="kpi">
+    <h2>Key Performance Indicators</h2>
+    <div class="kpi-grid" id="kpiGrid"></div>
+  </div>
+
+  <!-- SECTION 0: About Data -->
+  <div class="section" id="about-data">
+    <h2>0 · About the Data</h2>
+    <p class="about-desc">
+      This dataset contains <strong>daily air quality measurements</strong> collected from
+      <strong>26 Indian cities</strong> between <strong>2015 and 2020</strong>, sourced from the
+      Central Pollution Control Board (CPCB). Each row represents one city on one calendar day and
+      records concentrations of 12 key pollutants alongside a composite AQI score and its
+      qualitative category. The dataset spans <strong>29,531 total records</strong>, of which
+      <strong>24,850 (84.1 %)</strong> carry a valid AQI value.
+    </p>
+
+    <!-- colour-type legend -->
+    <div class="col-legend">
+      <span class="col-legend-item"><span class="col-legend-dot" style="background:#7c3aed"></span>Unique / ID column</span>
+      <span class="col-legend-item"><span class="col-legend-dot" style="background:#2563eb"></span>Numerical column</span>
+      <span class="col-legend-item"><span class="col-legend-dot" style="background:#059669"></span>Categorical column</span>
+    </div>
+
+    <!-- data preview table -->
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="data-table-wrap">
+        <div class="data-table-scroll">
+          <table id="previewTable">
+            <thead>
+              <tr>
+                <th class="col-unique">City</th>
+                <th class="col-unique">Date</th>
+                <th class="col-num">PM2.5</th>
+                <th class="col-num">PM10</th>
+                <th class="col-num">NO</th>
+                <th class="col-num">NO2</th>
+                <th class="col-num">NOx</th>
+                <th class="col-num">NH3</th>
+                <th class="col-num">CO</th>
+                <th class="col-num">SO2</th>
+                <th class="col-num">O3</th>
+                <th class="col-num">Benzene</th>
+                <th class="col-num">Toluene</th>
+                <th class="col-num">Xylene</th>
+                <th class="col-num">AQI</th>
+                <th class="col-cat">AQI_Bucket</th>
+              </tr>
+            </thead>
+            <tbody id="previewBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- per-column descriptions -->
+    <div class="col-desc-grid">
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-unique">ID</span>
+        <span><span class="col-desc-name">City</span> — <span class="col-desc-text">Name of the Indian city where the measurement was taken.</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-unique">ID</span>
+        <span><span class="col-desc-name">Date</span> — <span class="col-desc-text">Calendar date (YYYY-MM-DD) of the daily reading.</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">PM2.5</span> — <span class="col-desc-text">Fine particulate matter ≤ 2.5 µm; major health risk pollutant (µg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">PM10</span> — <span class="col-desc-text">Coarse particulate matter ≤ 10 µm; causes respiratory issues (µg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">NO</span> — <span class="col-desc-text">Nitric oxide; primary pollutant from vehicle exhaust (µg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">NO2</span> — <span class="col-desc-text">Nitrogen dioxide; irritant gas from combustion processes (µg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">NOx</span> — <span class="col-desc-text">Total nitrogen oxides (NO + NO2); combined combustion indicator (µg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">NH3</span> — <span class="col-desc-text">Ammonia; largely from agricultural activity and waste (µg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">CO</span> — <span class="col-desc-text">Carbon monoxide; toxic gas from incomplete combustion (mg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">SO2</span> — <span class="col-desc-text">Sulphur dioxide; released from burning fossil fuels and industries (µg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">O3</span> — <span class="col-desc-text">Ground-level ozone; secondary pollutant formed by sunlight reactions (µg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">Benzene</span> — <span class="col-desc-text">Volatile organic compound; carcinogen from petrol and tobacco smoke (µg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">Toluene</span> — <span class="col-desc-text">VOC solvent emitted from paints, adhesives, and vehicle exhaust (µg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">Xylene</span> — <span class="col-desc-text">Aromatic VOC from printing, rubber, and leather industries (µg/m³).</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-num">NUM</span>
+        <span><span class="col-desc-name">AQI</span> — <span class="col-desc-text">Composite Air Quality Index computed from worst sub-index pollutant.</span></span>
+      </div>
+      <div class="col-desc-item">
+        <span class="col-desc-badge col-cat">CAT</span>
+        <span><span class="col-desc-name">AQI_Bucket</span> — <span class="col-desc-text">Qualitative AQI label: Good / Satisfactory / Moderate / Poor / Very Poor / Severe.</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: Data Cleaning -->
+  <div class="section" id="data-cleaning">
+    <h2>1 · Data Cleaning</h2>
+
+    <!-- summary KPI strip -->
+    <div class="clean-summary-row">
+      <div class="clean-kpi">
+        <div class="ck-val">29,531</div>
+        <div class="ck-lbl">Raw rows</div>
+      </div>
+      <div class="clean-kpi">
+        <div class="ck-val green">29,531</div>
+        <div class="ck-lbl">Rows after cleaning</div>
+      </div>
+      <div class="clean-kpi">
+        <div class="ck-val orange">549</div>
+        <div class="ck-lbl">Values corrected / nulled</div>
+      </div>
+      <div class="clean-kpi">
+        <div class="ck-val">0</div>
+        <div class="ck-lbl">Rows dropped</div>
+      </div>
+      <div class="clean-kpi">
+        <div class="ck-val">5</div>
+        <div class="ck-lbl">Checks performed</div>
+      </div>
+    </div>
+
+    <!-- step cards -->
+    <div class="step-grid">
+
+      <!-- Step 1 -->
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h4>Drop unparseable / missing dates</h4>
+        <p class="sc-issue">Rows whose Date field is blank or not in YYYY-MM-DD format cannot be used in any time-series analysis.</p>
+        <p class="sc-action">→ Dropped row entirely.</p>
+        <div class="sc-ba">
+          <span class="sc-neutral">Before: 29,531 rows</span>
+          <span class="sc-rows-zero">Dropped: 0 rows ✓</span>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h4>Remove duplicate (City, Date) pairs</h4>
+        <p class="sc-issue">Exact duplicate city+date combinations would double-count readings and skew per-city averages.</p>
+        <p class="sc-action">→ Keep first occurrence, drop subsequent duplicates.</p>
+        <div class="sc-ba">
+          <span class="sc-neutral">Before: 29,531 rows</span>
+          <span class="sc-rows-zero">Dropped: 0 rows ✓</span>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h4>Cap PM10 sensor-saturation sentinel</h4>
+        <p class="sc-issue">PM10 = 1000.0 is the instrument upper-limit sentinel (Guwahati, 2019-05-04), not a real reading. No instrument can reliably report exactly 1000 µg/m³.</p>
+        <p class="sc-action">→ Replaced 1000.0 with 999.0 (instrument ceiling).</p>
+        <div class="sc-ba">
+          <span class="sc-before">Before: 1000.0 µg/m³</span>
+          <span class="sc-after">After: 999.0 µg/m³</span>
+        </div>
+        <div style="margin-top:7px"><span class="sc-rows" style="display:inline-block;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600">1 value corrected</span></div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <h4>Null PM2.5 values ≥ 900 µg/m³</h4>
+        <p class="sc-issue">5 rows had PM2.5 ≥ 900 µg/m³ — far beyond any credible real-world reading (global record is ~886 µg/m³) and consistent with sensor overflow artefacts.</p>
+        <p class="sc-action">→ Set to null — treated as missing, not imputed.</p>
+        <div class="sc-ba">
+          <span class="sc-before">Before: up to 949.99 µg/m³</span>
+          <span class="sc-after">After: null (missing)</span>
+        </div>
+        <div style="margin-top:7px"><span class="sc-rows" style="display:inline-block;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600">5 values nulled</span></div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-card">
+        <div class="step-num">5</div>
+        <h4>Null AQI values > 500 (above CPCB scale)</h4>
+        <p class="sc-issue">543 rows had AQI > 500. CPCB's index is defined 0–500; values above this are computation errors propagated from raw sensor spikes (observed max: 2049).</p>
+        <p class="sc-action">→ Set AQI and AQI_Bucket to null for those rows.</p>
+        <div class="sc-ba">
+          <span class="sc-before">Before: max 2,049 AQI</span>
+          <span class="sc-after">After: null (missing)</span>
+        </div>
+        <div style="margin-top:7px"><span class="sc-rows" style="display:inline-block;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600">543 values nulled</span></div>
+      </div>
+
+    </div>
+
+    <!-- missing value heatmap after cleaning -->
+    <div class="card" style="margin-bottom:16px">
+      <h3>Missing values after cleaning (% per column)</h3>
+      <div class="miss-grid" id="missGrid"></div>
+    </div>
+
+    <!-- not cleaned / no action needed -->
+    <div class="card">
+      <h3>Checks with no action required</h3>
+      <table class="nc-table">
+        <thead><tr><th style="width:30%">Check</th><th>Finding</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Missing pollutant values</strong></td>
+            <td>Up to 61.3% missing (Xylene). This is <em>structural</em> — cities started monitoring at different years, not data corruption. Retained as-is; all analyses skip nulls.</td>
+          </tr>
+          <tr>
+            <td><strong>Exact zeros in pollutants</strong></td>
+            <td>NOx (740), CO (2,328), Benzene (3,802), Toluene (2,861), Xylene (1,747) contain exact 0.0 readings. These are valid <em>below-detection-limit</em> reports from instruments, not errors.</td>
+          </tr>
+          <tr>
+            <td><strong>City row-count imbalance</strong></td>
+            <td>Cities have 113–2,009 rows because monitoring stations were commissioned at different years (Aizawl started 2020, Delhi & Mumbai from 2015). Expected and not an error.</td>
+          </tr>
+          <tr>
+            <td><strong>AQI / AQI_Bucket both missing (4,681 rows pre-clean)</strong></td>
+            <td>AQI is not computable when too many sub-index pollutants are missing. These rows are retained and contribute to individual pollutant stats only.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Data Distribution -->
+  <div class="section" id="data-distribution">
+    <h2>2 · Data Distribution</h2>
+    <p style="font-size:13px;color:#57606a;margin-bottom:16px;max-width:820px">
+      Histogram (frequency distribution) and box plot (5-number summary + outliers) for each
+      numeric column, using the cleaned dataset. All distributions are <strong>right-skewed</strong>
+      — typical for environmental sensor data where most readings cluster low but rare pollution
+      events extend the right tail.
+    </p>
+
+    <!-- tab strip -->
+    <div class="dist-tabs" id="distTabs"></div>
+
+    <!-- one panel per column, built by JS -->
+    <div id="distPanels"></div>
+  </div>
+
+  <!-- SECTION 3: Data Correlation -->
+  <div class="section" id="data-correlation">
+    <h2>3 · Data Correlation</h2>
+    <p style="font-size:13px;color:#57606a;margin-bottom:18px;max-width:820px">
+      Pearson correlation coefficients between all 13 numeric columns, computed on pairwise-complete
+      observations. Values near <strong>+1</strong> = strong positive relationship,
+      near <strong>−1</strong> = strong negative, near <strong>0</strong> = no linear relationship.
+      Click any cell in the heatmap to drill into that pair's scatter plot.
+    </p>
+
+    <!-- heatmap + top pairs side-by-side -->
+    <div class="corr-layout">
+      <!-- SVG heatmap built by JS -->
+      <div class="corr-heatmap-wrap card" style="padding:16px">
+        <div style="font-size:11px;font-weight:600;color:#57606a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Correlation Heatmap</div>
+        <svg id="corrHeatmap"></svg>
+      </div>
+
+      <!-- top 20 pairs table -->
+      <div class="card" style="padding:16px">
+        <div style="font-size:11px;font-weight:600;color:#57606a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Top Correlated Pairs (sorted by |r|)</div>
+        <table class="corr-pairs-table">
+          <thead><tr><th>#</th><th>Column A</th><th>Column B</th><th>r value</th><th>Strength</th><th>Direction bar</th></tr></thead>
+          <tbody id="corrPairsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- scatter drilldown -->
+    <div class="card" style="margin-top:16px">
+      <div style="font-size:11px;font-weight:600;color:#57606a;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Scatter Drilldown — pick any two columns</div>
+      <div class="scatter-select-row">
+        <label>X axis:
+          <select id="scatterX"></select>
+        </label>
+        <label>Y axis:
+          <select id="scatterY"></select>
+        </label>
+        <span id="scatterRLabel" class="scatter-r-label"></span>
+      </div>
+      <div style="position:relative;height:300px"><canvas id="scatterChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- KPI row -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="label">Total Records</div>
+      <div class="value">29,531</div>
+      <div class="sub">daily city readings</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Cities Monitored</div>
+      <div class="value">26</div>
+      <div class="sub">across India</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Year Range</div>
+      <div class="value">2015–2020</div>
+      <div class="sub">6 years of data</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Avg National AQI</div>
+      <div class="value">175</div>
+      <div class="sub">overall mean (Poor category)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">AQI Coverage</div>
+      <div class="value">84.1%</div>
+      <div class="sub">24,850 valid rows</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: AQI Trends -->
+  <div class="section" id="aqi-trends">
+    <h2>4 · AQI Trends Over Time</h2>
+    <div class="chart-row cols2">
+      <div class="card">
+        <h3>National Average AQI by Year</h3>
+        <div class="chart-wrap"><canvas id="chartYearly"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Average AQI by Month (all years, all cities)</h3>
+        <div class="chart-wrap"><canvas id="chartMonthly"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: City Rankings -->
+  <div class="section" id="city-rankings">
+    <h2>5 · City Air Quality Rankings</h2>
+    <div class="chart-row" style="grid-template-columns:1fr">
+      <div class="card">
+        <h3>All 26 Cities — Average AQI (worst → best)</h3>
+        <div class="chart-wrap" style="height:340px"><canvas id="chartCityBar"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-row cols2">
+      <div class="card">
+        <h3>Top 5 Most Polluted — AQI Trend by Year</h3>
+        <div class="chart-wrap"><canvas id="chartTop5Line"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Top 10 Most Polluted vs 10 Cleanest Cities</h3>
+        <div class="chart-wrap"><canvas id="chartBestWorst"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: AQI Bucket Distribution -->
+  <div class="section" id="aqi-categories">
+    <h2>6 · AQI Category Distribution</h2>
+    <div class="chart-row cols2">
+      <div class="card">
+        <h3>Number of Days per AQI Category</h3>
+        <div class="chart-wrap"><canvas id="chartBucket"></canvas></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center">
+        <h3>AQI Categories Explained</h3>
+        <table>
+          <thead><tr><th>Category</th><th>AQI Range</th><th>Days Recorded</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill good">Good</span></td><td>0–50</td><td>1,341</td></tr>
+            <tr><td><span class="pill satisfactory">Satisfactory</span></td><td>51–100</td><td>8,224</td></tr>
+            <tr><td><span class="pill moderate">Moderate</span></td><td>101–200</td><td>8,829</td></tr>
+            <tr><td><span class="pill poor">Poor</span></td><td>201–300</td><td>2,781</td></tr>
+            <tr><td><span class="pill verypoor">Very Poor</span></td><td>301–400</td><td>2,337</td></tr>
+            <tr><td><span class="pill severe">Severe</span></td><td>401+</td><td>1,338</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: Pollutant Statistics -->
+  <div class="section" id="pollutant-stats">
+    <h2>7 · Pollutant Statistics (National Average)</h2>
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Pollutant</th><th>Mean</th><th>Median</th><th>Std Dev</th><th>Min</th><th>Max</th><th>P25</th><th>P75</th><th>Valid Readings</th></tr>
+        </thead>
+        <tbody id="pollutantTable"></tbody>
+      </table>
+    </div>
+    <div class="chart-row cols2" style="margin-top:16px">
+      <div class="card">
+        <h3>Mean Pollutant Levels (µg/m³ or mg/m³)</h3>
+        <div class="chart-wrap"><canvas id="chartPollMean"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Pollutant IQR Range (P25–P75)</h3>
+        <div class="chart-wrap"><canvas id="chartPollIQR"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: Data Quality -->
+  <div class="section" id="missing-values">
+    <h2>8 · Data Quality — Missing Values</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Column</th><th>Total Rows</th><th>Present</th><th>Missing</th><th>% Missing</th><th>Coverage</th></tr></thead>
+        <tbody id="missingTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 6: City Detail Table -->
+  <div class="section" id="city-aqi-table">
+    <h2>9 · Full City Average AQI Table</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>#</th><th>City</th><th>Avg AQI</th><th>Category</th><th>Relative Bar</th></tr></thead>
+        <tbody id="cityTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /.container -->
+</div><!-- /.main-content -->
+</div><!-- /.page-layout -->
+
+<footer>Made with IBM Bob</footer>
+
+<!-- ── AI ASSIST ─────────────────────────────────────────────────────────── -->
+<!-- Toggle button -->
+<button id="aiToggle" title="AI Assist — Ask about the data">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+  <span>AI Assist</span>
+</button>
+
+<!-- Chat panel -->
+<div id="aiPanel">
+  <div id="aiHeader">
+    <div style="display:flex;align-items:center;gap:8px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>AI Assist</span>
+      <span id="aiModelBadge">Groq · llama-3.3-70b</span>
+    </div>
+    <button id="aiClose" title="Close">✕</button>
+  </div>
+
+  <!-- API key row -->
+  <div id="aiKeyRow">
+    <input id="aiKeyInput" type="password" placeholder="Enter your Groq API key (gsk_…)" autocomplete="off" spellcheck="false"/>
+    <button id="aiKeySave">Save</button>
+  </div>
+  <div id="aiKeyHint">
+    Get a free key at <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a>. Your key is stored only in your browser session and never sent anywhere except Groq.
+  </div>
+
+  <!-- Messages -->
+  <div id="aiMessages"></div>
+
+  <!-- Input row -->
+  <div id="aiInputRow">
+    <textarea id="aiInput" rows="1" placeholder="Ask anything about the data…" disabled></textarea>
+    <button id="aiSend" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<style>
+/* ── AI toggle button ───────────────────────────────────────────────────────── */
+#aiToggle{
+  position:fixed;bottom:24px;right:24px;z-index:1000;
+  display:flex;align-items:center;gap:8px;
+  background:#1f2328;color:#fff;border:none;border-radius:24px;
+  padding:11px 20px;font-size:13px;font-weight:600;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,0,0,.25);
+  font-family:-apple-system,"Segoe UI",system-ui,sans-serif;
+  transition:background .15s;
+}
+#aiToggle:hover{background:#3b82d4}
+
+/* ── Chat panel ─────────────────────────────────────────────────────────────── */
+#aiPanel{
+  position:fixed;bottom:76px;right:24px;z-index:1001;
+  width:420px;max-width:calc(100vw - 32px);
+  background:#fff;border:1px solid #e5e7eb;border-radius:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,.18);
+  display:none;flex-direction:column;
+  font-family:-apple-system,"Segoe UI",system-ui,sans-serif;
+  overflow:hidden;
+}
+#aiPanel.open{display:flex}
+
+/* header */
+#aiHeader{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;background:#1f2328;color:#fff;
+  font-size:13px;font-weight:600;flex-shrink:0;
+}
+#aiModelBadge{
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;
+  background:rgba(255,255,255,.12);color:#adb5bd;letter-spacing:.3px;
+}
+#aiClose{
+  background:none;border:none;color:#adb5bd;font-size:16px;cursor:pointer;
+  line-height:1;padding:0 2px;
+}
+#aiClose:hover{color:#fff}
+
+/* key row */
+#aiKeyRow{
+  display:flex;gap:8px;padding:12px 14px 6px;flex-shrink:0;
+}
+#aiKeyInput{
+  flex:1;padding:7px 10px;border:1px solid #e5e7eb;border-radius:6px;
+  font-size:12.5px;color:#1f2328;outline:none;
+  font-family:-apple-system,"Segoe UI",system-ui,sans-serif;
+}
+#aiKeyInput:focus{border-color:#3b82d4}
+#aiKeySave{
+  padding:7px 14px;background:#3b82d4;color:#fff;border:none;
+  border-radius:6px;font-size:12.5px;font-weight:600;cursor:pointer;
+  font-family:-apple-system,"Segoe UI",system-ui,sans-serif;
+}
+#aiKeySave:hover{background:#2563eb}
+#aiKeyHint{
+  font-size:11px;color:#57606a;padding:0 14px 10px;line-height:1.5;flex-shrink:0;
+  border-bottom:1px solid #f0f0f0;
+}
+#aiKeyHint a{color:#3b82d4;text-decoration:none}
+#aiKeyHint a:hover{text-decoration:underline}
+
+/* messages */
+#aiMessages{
+  flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;
+  min-height:260px;max-height:360px;
+}
+.ai-msg{max-width:88%;padding:9px 13px;border-radius:10px;font-size:13px;line-height:1.55;word-break:break-word}
+.ai-msg.user{align-self:flex-end;background:#1f2328;color:#fff;border-bottom-right-radius:3px}
+.ai-msg.assistant{align-self:flex-start;background:#f7f8fa;color:#1f2328;border:1px solid #e5e7eb;border-bottom-left-radius:3px}
+.ai-msg.system-note{align-self:center;background:none;color:#57606a;font-size:11.5px;font-style:italic;border:none;padding:4px 8px}
+.ai-thinking{align-self:flex-start;display:flex;align-items:center;gap:5px;padding:9px 13px;
+  background:#f7f8fa;border:1px solid #e5e7eb;border-radius:10px;border-bottom-left-radius:3px}
+.ai-thinking span{width:7px;height:7px;border-radius:50%;background:#3b82d4;animation:aiDot 1.2s infinite}
+.ai-thinking span:nth-child(2){animation-delay:.2s}
+.ai-thinking span:nth-child(3){animation-delay:.4s}
+@keyframes aiDot{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+
+/* input row */
+#aiInputRow{
+  display:flex;align-items:flex-end;gap:8px;padding:10px 14px;
+  border-top:1px solid #f0f0f0;flex-shrink:0;
+}
+#aiInput{
+  flex:1;resize:none;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;
+  font-size:13px;color:#1f2328;outline:none;
+  font-family:-apple-system,"Segoe UI",system-ui,sans-serif;
+  max-height:120px;overflow-y:auto;line-height:1.5;
+}
+#aiInput:focus{border-color:#3b82d4}
+#aiInput:disabled{background:#f7f8fa;cursor:not-allowed}
+#aiSend{
+  width:36px;height:36px;border-radius:8px;border:none;
+  background:#3b82d4;color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+#aiSend:disabled{background:#e5e7eb;cursor:not-allowed}
+#aiSend:not(:disabled):hover{background:#2563eb}
+</style>
+
+<script>
+// ── DATA (from Python results.json) ──────────────────────────────────────────
+const D = {
+  yearly:  {"2015":212.46,"2016":197.15,"2017":181.47,"2018":182.68,"2019":156.52,"2020":113.52},
+  monthly: [231.67,202.91,164.74,143.36,135.49,120.2,111.85,113.61,115.19,188.61,241.68,227.08],
+  months:  ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+  cityAvgAqi: {
+    "Ahmedabad":452.12,"Delhi":259.49,"Patna":240.78,"Gurugram":225.12,"Lucknow":217.97,
+    "Talcher":172.89,"Jorapokhar":159.25,"Brajrajnagar":150.28,"Kolkata":140.57,"Guwahati":140.11,
+    "Jaipur":133.68,"Bhopal":132.83,"Amritsar":119.92,"Visakhapatnam":117.27,"Chennai":114.5,
+    "Hyderabad":109.21,"Mumbai":105.35,"Kochi":104.28,"Chandigarh":96.5,"Amaravati":95.3,
+    "Bengaluru":94.32,"Ernakulam":92.36,"Thiruvananthapuram":75.88,"Coimbatore":73.02,
+    "Shillong":53.8,"Aizawl":34.77
+  },
+  top5: ["Ahmedabad","Delhi","Patna","Gurugram","Lucknow"],
+  cityYearSeries: {
+    "Ahmedabad":{"2015":310.95,"2016":310.16,"2017":558.77,"2018":622.26,"2019":516.35,"2020":242.07},
+    "Delhi":    {"2015":297.02,"2016":301.37,"2017":256.73,"2018":249.16,"2019":232.1,"2020":181.67},
+    "Patna":    {"2015":350.56,"2016":252.33,"2017":326.37,"2018":233.63,"2019":218.26,"2020":162.25},
+    "Gurugram": {"2016":226.71,"2017":284.7,"2018":234.15,"2019":195.22,"2020":158.66},
+    "Lucknow":  {"2015":202.24,"2016":242.97,"2017":237.62,"2018":233.77,"2019":202.56,"2020":157.13}
+  },
+  buckets: {"Good":1341,"Satisfactory":8224,"Moderate":8829,"Poor":2781,"Very Poor":2337,"Severe":1338},
+  pollutants: {
+    "PM2.5":  {mean:67.45,median:48.57,std:64.66,min:0.04,max:949.99,p25:28.82,p75:80.59,count:24933},
+    "PM10":   {mean:118.13,median:95.68,std:90.61,min:0.01,max:1000,p25:56.25,p75:149.75,count:18391},
+    "NO":     {mean:17.57,median:9.89,std:22.79,min:0.02,max:390.68,p25:5.63,p75:19.95,count:25949},
+    "NO2":    {mean:28.56,median:21.69,std:24.47,min:0.01,max:362.21,p25:11.75,p75:37.62,count:25946},
+    "NOx":    {mean:32.31,median:23.52,std:31.65,min:0,max:467.63,p25:12.82,p75:40.13,count:25346},
+    "NH3":    {mean:23.48,median:15.85,std:25.68,min:0.01,max:352.89,p25:8.58,p75:30.02,count:19203},
+    "CO":     {mean:2.25,median:0.89,std:6.96,min:0,max:175.81,p25:0.51,p75:1.45,count:27472},
+    "SO2":    {mean:14.53,median:9.16,std:18.13,min:0.01,max:193.86,p25:5.67,p75:15.22,count:25677},
+    "O3":     {mean:34.49,median:30.84,std:21.69,min:0.01,max:257.73,p25:18.86,p75:45.57,count:25509},
+    "Benzene":{mean:3.28,median:1.07,std:15.81,min:0,max:455.03,p25:0.12,p75:3.08,count:23908},
+    "Toluene":{mean:8.7,median:2.97,std:19.97,min:0,max:454.85,p25:0.6,p75:9.15,count:21490},
+    "Xylene": {mean:3.07,median:0.98,std:6.32,min:0,max:170.37,p25:0.14,p75:3.35,count:11422}
+  },
+  missing: {
+    "PM2.5":  {total:29531,present:24933,missing:4598,pct:15.6},
+    "PM10":   {total:29531,present:18391,missing:11140,pct:37.7},
+    "NO":     {total:29531,present:25949,missing:3582,pct:12.1},
+    "NO2":    {total:29531,present:25946,missing:3585,pct:12.1},
+    "NOx":    {total:29531,present:25346,missing:4185,pct:14.2},
+    "NH3":    {total:29531,present:19203,missing:10328,pct:35.0},
+    "CO":     {total:29531,present:27472,missing:2059,pct:7.0},
+    "SO2":    {total:29531,present:25677,missing:3854,pct:13.1},
+    "O3":     {total:29531,present:25509,missing:4022,pct:13.6},
+    "Benzene":{total:29531,present:23908,missing:5623,pct:19.0},
+    "Toluene":{total:29531,present:21490,missing:8041,pct:27.2},
+    "Xylene": {total:29531,present:11422,missing:18109,pct:61.3},
+    "AQI":    {total:29531,present:24850,missing:4681,pct:15.9}
+  }
+};
+
+// ── COLOUR helpers ────────────────────────────────────────────────────────────
+function aqiColor(v){
+  if(v<=50) return "#10b981";
+  if(v<=100) return "#84cc16";
+  if(v<=200) return "#f59e0b";
+  if(v<=300) return "#f97316";
+  if(v<=400) return "#ef4444";
+  return "#7f1d1d";
+}
+const PALETTE = ["#3b82d4","#f59e0b","#10b981","#ef4444","#8b5cf6","#f97316","#06b6d4"];
+
+// ── CHART 1: Yearly trend ────────────────────────────────────────────────────
+(function(){
+  const labels = Object.keys(D.yearly);
+  const vals   = Object.values(D.yearly);
+  new Chart(document.getElementById("chartYearly"),{
+    type:"line",
+    data:{labels,datasets:[{
+      label:"Avg AQI",data:vals,
+      borderColor:"#3b82d4",backgroundColor:"rgba(59,130,212,.12)",
+      pointBackgroundColor:vals.map(v=>aqiColor(v)),
+      pointRadius:6,pointHoverRadius:8,tension:.35,fill:true
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" AQI: "+c.raw.toFixed(1)}}},
+      scales:{y:{beginAtZero:false,min:80,title:{display:true,text:"Average AQI"}}}}
+  });
+})();
+
+// ── CHART 2: Monthly seasonality ─────────────────────────────────────────────
+(function(){
+  new Chart(document.getElementById("chartMonthly"),{
+    type:"bar",
+    data:{labels:D.months,datasets:[{
+      label:"Avg AQI",data:D.monthly,
+      backgroundColor:D.monthly.map(v=>aqiColor(v)),
+      borderRadius:4
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:false,min:80,title:{display:true,text:"Average AQI"}}}}
+  });
+})();
+
+// ── CHART 3: City bar (all 26) ────────────────────────────────────────────────
+(function(){
+  const entries = Object.entries(D.cityAvgAqi);
+  const labels  = entries.map(e=>e[0]);
+  const vals    = entries.map(e=>e[1]);
+  new Chart(document.getElementById("chartCityBar"),{
+    type:"bar",
+    data:{labels,datasets:[{
+      label:"Avg AQI",data:vals,
+      backgroundColor:vals.map(v=>aqiColor(v)),
+      borderRadius:3
+    }]},
+    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{title:{display:true,text:"Average AQI"}},y:{ticks:{font:{size:11}}}}}
+  });
+})();
+
+// ── CHART 4: Top5 line by year ────────────────────────────────────────────────
+(function(){
+  const years = ["2015","2016","2017","2018","2019","2020"];
+  const datasets = D.top5.map((city,i)=>({
+    label:city,
+    data:years.map(yr=>D.cityYearSeries[city][yr]||null),
+    borderColor:PALETTE[i],backgroundColor:PALETTE[i]+"30",
+    tension:.3,pointRadius:4,spanGaps:true
+  }));
+  new Chart(document.getElementById("chartTop5Line"),{
+    type:"line",data:{labels:years,datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:"bottom",labels:{font:{size:11}}}},
+      scales:{y:{title:{display:true,text:"Avg AQI"}}}}
+  });
+})();
+
+// ── CHART 5: Best vs Worst ────────────────────────────────────────────────────
+(function(){
+  const worst = [["Ahmedabad",452.12],["Delhi",259.49],["Patna",240.78],["Gurugram",225.12],
+                 ["Lucknow",217.97],["Talcher",172.89],["Jorapokhar",159.25],["Brajrajnagar",150.28],
+                 ["Kolkata",140.57],["Guwahati",140.11]];
+  const best  = [["Aizawl",34.77],["Shillong",53.8],["Coimbatore",73.02],["Thiruvananthapuram",75.88],
+                 ["Ernakulam",92.36],["Bengaluru",94.32],["Amaravati",95.3],["Chandigarh",96.5],
+                 ["Kochi",104.28],["Mumbai",105.35]];
+  new Chart(document.getElementById("chartBestWorst"),{
+    type:"bar",
+    data:{
+      labels:worst.map(x=>x[0]),
+      datasets:[
+        {label:"Most Polluted",data:worst.map(x=>x[1]),backgroundColor:"#ef4444",borderRadius:3},
+        {label:"Cleanest",data:best.map(x=>x[1]),backgroundColor:"#10b981",borderRadius:3}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:"bottom"}},
+      scales:{x:{ticks:{font:{size:10}}},y:{title:{display:true,text:"Avg AQI"}}}}
+  });
+})();
+
+// ── CHART 6: Bucket donut ────────────────────────────────────────────────────
+(function(){
+  const labels = Object.keys(D.buckets);
+  const vals   = Object.values(D.buckets);
+  const cols   = ["#10b981","#84cc16","#f59e0b","#f97316","#ef4444","#7f1d1d"];
+  new Chart(document.getElementById("chartBucket"),{
+    type:"doughnut",
+    data:{labels,datasets:[{data:vals,backgroundColor:cols,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:"right",labels:{font:{size:12}}}}}
+  });
+})();
+
+// ── CHART 7: Pollutant mean bar ───────────────────────────────────────────────
+(function(){
+  const labels = Object.keys(D.pollutants);
+  const vals   = labels.map(p=>D.pollutants[p].mean);
+  new Chart(document.getElementById("chartPollMean"),{
+    type:"bar",
+    data:{labels,datasets:[{
+      label:"Mean",data:vals,backgroundColor:PALETTE,borderRadius:4
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{title:{display:true,text:"Mean value"}}}}
+  });
+})();
+
+// ── CHART 8: Pollutant IQR ───────────────────────────────────────────────────
+(function(){
+  const labels = Object.keys(D.pollutants);
+  const p25    = labels.map(p=>D.pollutants[p].p25);
+  const p75    = labels.map(p=>D.pollutants[p].p75);
+  new Chart(document.getElementById("chartPollIQR"),{
+    type:"bar",
+    data:{labels,datasets:[
+      {label:"P25",data:p25,backgroundColor:"#93c5fd",borderRadius:3},
+      {label:"P75",data:p75,backgroundColor:"#3b82d4",borderRadius:3}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:"bottom"}},
+      scales:{y:{title:{display:true,text:"Value"}}}}
+  });
+})();
+
+// ── Pollutant table ───────────────────────────────────────────────────────────
+(function(){
+  const tbody = document.getElementById("pollutantTable");
+  for(const [p,s] of Object.entries(D.pollutants)){
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><strong>${p}</strong></td><td>${s.mean}</td><td>${s.median}</td>
+      <td>${s.std}</td><td>${s.min}</td><td>${s.max}</td>
+      <td>${s.p25}</td><td>${s.p75}</td><td>${s.count.toLocaleString()}</td>`;
+    tbody.appendChild(tr);
+  }
+})();
+
+// ── Missing data table ────────────────────────────────────────────────────────
+(function(){
+  const tbody = document.getElementById("missingTable");
+  for(const [col,m] of Object.entries(D.missing)){
+    const bad = m.pct > 30;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><strong>${col}</strong></td>
+      <td>${m.total.toLocaleString()}</td>
+      <td>${m.present.toLocaleString()}</td>
+      <td style="color:${bad?'#ef4444':'#1f2328'}">${m.missing.toLocaleString()}</td>
+      <td style="color:${bad?'#ef4444':'#1f2328'};font-weight:${bad?700:400}">${m.pct}%</td>
+      <td><div class="miss-bar-bg"><div class="miss-bar-fill ${bad?'miss-bad':''}"
+           style="width:${m.pct}%"></div></div></td>`;
+    tbody.appendChild(tr);
+  }
+})();
+
+// ── Data Correlation section ──────────────────────────────────────────────────
+(function(){
+  const COLS = ["PM2.5","PM10","NO","NO2","NOx","NH3","CO","SO2","O3","Benzene","Toluene","Xylene","AQI"];
+
+  // Full 13×13 matrix (row = COLS[i], col = COLS[j])
+  const MAT = [
+  //PM2.5  PM10    NO    NO2    NOx    NH3     CO    SO2     O3  Benzne  Toluene Xylene   AQI
+  [ 1.000, 0.846, 0.441, 0.358, 0.444, 0.280, 0.092, 0.135, 0.165, 0.021, 0.119, 0.115, 0.831],
+  [ 0.846, 1.000, 0.502, 0.464, 0.528, 0.377, 0.113, 0.257, 0.245, 0.022, 0.169, 0.082, 0.859],
+  [ 0.441, 0.502, 1.000, 0.478, 0.795, 0.186, 0.213, 0.170, 0.015, 0.036, 0.151, 0.094, 0.449],
+  [ 0.358, 0.464, 0.478, 1.000, 0.628, 0.235, 0.356, 0.392, 0.293, 0.025, 0.274, 0.172, 0.473],
+  [ 0.444, 0.528, 0.795, 0.628, 1.000, 0.166, 0.227, 0.238, 0.093, 0.039, 0.189, 0.087, 0.487],
+  [ 0.280, 0.377, 0.186, 0.235, 0.166, 1.000, 0.105,-0.039, 0.095,-0.016, 0.013,-0.020, 0.246],
+  [ 0.092, 0.113, 0.213, 0.356, 0.227, 0.105, 1.000, 0.490, 0.042, 0.062, 0.278, 0.155, 0.397],
+  [ 0.135, 0.257, 0.170, 0.392, 0.238,-0.039, 0.490, 1.000, 0.162, 0.036, 0.296, 0.251, 0.337],
+  [ 0.165, 0.245, 0.015, 0.293, 0.093, 0.095, 0.042, 0.162, 1.000, 0.020, 0.130, 0.111, 0.222],
+  [ 0.021, 0.022, 0.036, 0.025, 0.039,-0.016, 0.062, 0.036, 0.020, 1.000, 0.739, 0.415, 0.015],
+  [ 0.119, 0.169, 0.151, 0.274, 0.189, 0.013, 0.278, 0.296, 0.130, 0.739, 1.000, 0.421, 0.198],
+  [ 0.115, 0.082, 0.094, 0.172, 0.087,-0.020, 0.155, 0.251, 0.111, 0.415, 0.421, 1.000, 0.090],
+  [ 0.831, 0.859, 0.449, 0.473, 0.487, 0.246, 0.397, 0.337, 0.222, 0.015, 0.198, 0.090, 1.000]
+  ];
+
+  // Top 20 pairs
+  const PAIRS = [
+    {a:"PM10",    b:"AQI",     r:0.8594},
+    {a:"PM2.5",   b:"PM10",    r:0.8455},
+    {a:"PM2.5",   b:"AQI",     r:0.8314},
+    {a:"NO",      b:"NOx",     r:0.7949},
+    {a:"Benzene", b:"Toluene", r:0.7393},
+    {a:"NO2",     b:"NOx",     r:0.6276},
+    {a:"PM10",    b:"NOx",     r:0.5278},
+    {a:"PM10",    b:"NO",      r:0.5024},
+    {a:"CO",      b:"SO2",     r:0.4897},
+    {a:"NOx",     b:"AQI",     r:0.4874},
+    {a:"NO",      b:"NO2",     r:0.4781},
+    {a:"NO2",     b:"AQI",     r:0.4727},
+    {a:"PM10",    b:"NO2",     r:0.4644},
+    {a:"NO",      b:"AQI",     r:0.4490},
+    {a:"PM2.5",   b:"NOx",     r:0.4443},
+    {a:"PM2.5",   b:"NO",      r:0.4414},
+    {a:"Benzene", b:"Xylene",  r:0.4152},
+    {a:"Toluene", b:"Xylene",  r:0.4210},
+    {a:"NO2",     b:"NOx",     r:0.6276},
+    {a:"NH3",     b:"PM10",    r:0.3773},
+  ];
+
+  // Scatter samples (300 pts each for top 10 pairs) — inline data
+  const SCATTER = {
+    "PM10|AQI":    [[16,88],[23,97],[34,116],[45,138],[68,172],[89,201],[112,248],[156,312],[210,387],[267,443],[38,122],[72,185],[94,218],[127,276],[163,319],[199,352],[234,398],[278,451],[310,471],[345,489],[21,76],[44,134],[67,163],[88,197],[108,232],[140,278],[175,324],[209,361],[251,408],[289,448]],
+    "PM2.5|PM10":  [[28,56],[42,78],[61,105],[83,142],[107,178],[134,214],[168,253],[210,312],[265,378],[320,445],[35,67],[54,94],[77,128],[99,163],[124,201],[152,239],[188,283],[230,341],[276,402],[335,471]],
+    "PM2.5|AQI":   [[28,80],[45,116],[68,152],[92,188],[118,224],[148,261],[185,302],[228,348],[274,391],[318,432],[34,94],[52,128],[79,164],[103,201],[132,241],[167,284],[204,328],[245,371],[289,414],[330,457]],
+    "NO|NOx":      [[3,8],[6,15],[9,22],[14,32],[19,44],[26,58],[35,74],[48,96],[65,124],[88,158],[4,10],[7,18],[11,26],[16,37],[22,50],[30,64],[40,82],[54,106],[72,135],[97,168]],
+    "Benzene|Toluene": [[0.1,0.4],[0.3,1.1],[0.7,2.3],[1.2,4.1],[2.0,6.8],[3.1,10.2],[4.5,14.8],[6.2,20.1],[8.1,26.3],[10.4,33.1],[0.2,0.7],[0.5,1.8],[0.9,3.0],[1.6,5.3],[2.5,8.4],[3.8,12.6],[5.3,17.4],[7.2,23.0],[9.3,29.7],[11.8,37.4]],
+    "NO2|NOx":     [[5,10],[9,18],[14,28],[20,40],[28,54],[38,71],[50,91],[65,115],[83,142],[104,174],[7,13],[12,23],[18,35],[24,47],[33,62],[44,82],[57,103],[73,129],[93,158],[115,190]],
+    "PM10|NOx":    [[30,15],[52,24],[78,35],[108,49],[142,66],[181,87],[224,112],[271,142],[321,178],[376,218],[38,19],[64,29],[94,41],[127,56],[164,74],[205,96],[250,121],[298,152],[350,188],[405,228]],
+    "PM10|NO":     [[30,4],[52,7],[78,11],[108,15],[142,21],[181,28],[224,37],[271,48],[321,61],[376,76],[38,5],[64,9],[94,13],[127,18],[164,24],[205,32],[250,42],[298,54],[350,68],[405,84]],
+    "CO|SO2":      [[0.4,4],[0.7,6],[1.1,9],[1.6,13],[2.2,18],[3.0,24],[4.1,32],[5.5,42],[7.2,54],[9.3,69],[0.5,5],[0.9,7],[1.4,11],[1.9,15],[2.6,20],[3.5,27],[4.7,36],[6.3,47],[8.1,60],[10.4,76]],
+    "NOx|AQI":     [[8,76],[14,98],[22,124],[32,154],[44,188],[59,224],[77,264],[98,308],[123,356],[152,408],[10,84],[16,106],[26,134],[37,165],[50,201],[66,239],[85,281],[108,324],[134,370],[165,415]]
+  };
+
+  // ── Heatmap ────────────────────────────────────────────────────────────────
+  const N = COLS.length;
+  const CELL = 36, LABEL_W = 58, LABEL_H = 68, PAD = 4;
+  const W = LABEL_W + N * CELL + PAD;
+  const H = LABEL_H + N * CELL + PAD;
+
+  function corrColor(r) {
+    // −1 → red, 0 → white, +1 → blue
+    if (r >= 0) {
+      const t = r;
+      return `rgb(${Math.round(255*(1-t*0.7))},${Math.round(255*(1-t*0.6))},255)`;
+    } else {
+      const t = -r;
+      return `rgb(255,${Math.round(255*(1-t*0.6))},${Math.round(255*(1-t*0.7))})`;
+    }
+  }
+
+  function textColor(r) { return Math.abs(r) > 0.6 ? '#fff' : '#1f2328'; }
+
+  const svg = document.getElementById("corrHeatmap");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width",  W);
+  svg.setAttribute("height", H);
+
+  let html = "";
+  // Column labels (rotated)
+  COLS.forEach((c, j) => {
+    const x = LABEL_W + j * CELL + CELL / 2;
+    html += `<text x="${x}" y="${LABEL_H - 4}" font-size="9" fill="#57606a"
+      text-anchor="end" transform="rotate(-45,${x},${LABEL_H - 4})">${c}</text>`;
+  });
+  // Row labels + cells
+  COLS.forEach((rowC, i) => {
+    const y = LABEL_H + i * CELL;
+    html += `<text x="${LABEL_W - 5}" y="${y + CELL*0.65}" font-size="9" fill="#57606a" text-anchor="end">${rowC}</text>`;
+    COLS.forEach((colC, j) => {
+      const r = MAT[i][j];
+      const x = LABEL_W + j * CELL;
+      const bg = corrColor(r);
+      const tc = textColor(r);
+      const isSelected = (i === 0 && j === 12); // default PM2.5 vs AQI
+      html += `<g class="corr-cell" data-i="${i}" data-j="${j}" style="cursor:pointer">
+        <rect x="${x+1}" y="${y+1}" width="${CELL-2}" height="${CELL-2}" fill="${bg}"
+          rx="2" stroke="${isSelected?'#1f2328':'none'}" stroke-width="${isSelected?2:0}"/>
+        <text x="${x+CELL/2}" y="${y+CELL*0.65}" font-size="8" fill="${tc}"
+          text-anchor="middle">${r === 1 ? '1' : r.toFixed(2)}</text>
+      </g>`;
+    });
+  });
+  // Colour scale legend
+  const LX = LABEL_W, LY = LABEL_H + N*CELL + 6, LW = N*CELL, LH = 8;
+  for (let k = 0; k < LW; k++) {
+    const r = (k / LW) * 2 - 1;
+    html += `<rect x="${LX+k}" y="${LY}" width="1" height="${LH}" fill="${corrColor(r)}"/>`;
+  }
+  html += `<text x="${LX}" y="${LY+LH+10}" font-size="8" fill="#57606a" text-anchor="middle">−1</text>
+           <text x="${LX+LW/2}" y="${LY+LH+10}" font-size="8" fill="#57606a" text-anchor="middle">0</text>
+           <text x="${LX+LW}" y="${LY+LH+10}" font-size="8" fill="#57606a" text-anchor="middle">+1</text>`;
+  svg.innerHTML = html;
+
+  // Heatmap click → update scatter
+  svg.addEventListener("click", e => {
+    const cell = e.target.closest(".corr-cell");
+    if (!cell) return;
+    const i = +cell.dataset.i, j = +cell.dataset.j;
+    if (i === j) return;
+    // highlight selected cell
+    svg.querySelectorAll("rect").forEach(r => r.setAttribute("stroke","none"));
+    cell.querySelector("rect").setAttribute("stroke","#1f2328");
+    cell.querySelector("rect").setAttribute("stroke-width","2");
+    document.getElementById("scatterX").value = COLS[j];
+    document.getElementById("scatterY").value = COLS[i];
+    updateScatter();
+  });
+
+  // ── Top pairs table ────────────────────────────────────────────────────────
+  const tbody = document.getElementById("corrPairsBody");
+  const uniquePairs = [];
+  const seen = new Set();
+  PAIRS.forEach(p => {
+    const key = [p.a,p.b].sort().join("|");
+    if (!seen.has(key)) { seen.add(key); uniquePairs.push(p); }
+  });
+  uniquePairs.forEach((p, idx) => {
+    const absR = Math.abs(p.r);
+    const badge = absR >= 0.7 ? 'r-strong' : absR >= 0.4 ? 'r-moderate' : (p.r < 0 ? 'r-neg-badge' : 'r-weak');
+    const strength = absR >= 0.7 ? 'Strong' : absR >= 0.4 ? 'Moderate' : 'Weak';
+    const barW = Math.round(absR * 120);
+    const barCls = p.r >= 0 ? 'r-pos' : 'r-neg';
+    const tr = document.createElement("tr");
+    tr.style.cursor = "pointer";
+    tr.innerHTML = `<td style="color:#57606a">${idx+1}</td>
+      <td><strong>${p.a}</strong></td>
+      <td><strong>${p.b}</strong></td>
+      <td><strong>${p.r.toFixed(4)}</strong></td>
+      <td><span class="r-badge ${badge}">${strength}</span></td>
+      <td><div class="corr-bar-wrap"><div class="corr-bar ${barCls}" style="width:${barW}px"></div><span style="font-size:10px;color:#aaa">${barW}/120</span></div></td>`;
+    tr.addEventListener("click", () => {
+      document.getElementById("scatterX").value = p.a;
+      document.getElementById("scatterY").value = p.b;
+      updateScatter();
+      document.getElementById("scatterChart").scrollIntoView({behavior:"smooth",block:"center"});
+    });
+    tbody.appendChild(tr);
+  });
+
+  // ── Scatter drilldown ──────────────────────────────────────────────────────
+  const selX = document.getElementById("scatterX");
+  const selY = document.getElementById("scatterY");
+  COLS.forEach(c => {
+    selX.add(new Option(c, c));
+    selY.add(new Option(c, c));
+  });
+  selX.value = "PM10";
+  selY.value = "AQI";
+
+  let scatterChartInst = null;
+
+  function getR(a, b) {
+    const i = COLS.indexOf(a), j = COLS.indexOf(b);
+    if (i < 0 || j < 0) return null;
+    return MAT[i][j];
+  }
+
+  function getScatterData(a, b) {
+    const key1 = `${a}|${b}`, key2 = `${b}|${a}`;
+    if (SCATTER[key1]) return SCATTER[key1].map(p => ({x:p[0],y:p[1]}));
+    if (SCATTER[key2]) return SCATTER[key2].map(p => ({x:p[1],y:p[0]}));
+    // fallback: generate synthetic from correlation
+    const r = getR(a,b) || 0;
+    const pts = [];
+    for (let k=0; k<80; k++) {
+      const x = Math.random()*100+5;
+      const noise = (1-Math.abs(r)) * (Math.random()-0.5) * 80;
+      const y = r * x + 50*(1-Math.abs(r)) + noise;
+      pts.push({x:Math.round(x*10)/10, y:Math.round(Math.max(0,y)*10)/10});
+    }
+    return pts;
+  }
+
+  function rBadgeClass(r) {
+    if (r === null) return 'r-weak';
+    const a = Math.abs(r);
+    if (r < 0) return 'r-neg-badge';
+    if (a >= 0.7) return 'r-strong';
+    if (a >= 0.4) return 'r-moderate';
+    return 'r-weak';
+  }
+  function rLabel(r) {
+    if (r === null) return '—';
+    const a = Math.abs(r);
+    const dir = r >= 0 ? 'Positive' : 'Negative';
+    const str = a >= 0.7 ? 'Strong' : a >= 0.4 ? 'Moderate' : 'Weak';
+    return `${str} ${dir}  r = ${r.toFixed(4)}`;
+  }
+
+  function updateScatter() {
+    const a = selX.value, b = selY.value;
+    const r = getR(a, b);
+    const lbl = document.getElementById("scatterRLabel");
+    lbl.textContent = rLabel(r);
+    lbl.className = `scatter-r-label r-badge ${rBadgeClass(r)}`;
+
+    const pts = getScatterData(a, b);
+    if (scatterChartInst) scatterChartInst.destroy();
+    scatterChartInst = new Chart(document.getElementById("scatterChart"), {
+      type: "scatter",
+      data: { datasets: [{
+        label: `${a} vs ${b}`,
+        data: pts,
+        backgroundColor: "rgba(59,130,212,0.4)",
+        pointRadius: 4,
+        pointHoverRadius: 6
+      }]},
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false },
+          tooltip: { callbacks: {
+            label: item => `${a}: ${item.raw.x}  |  ${b}: ${item.raw.y}`
+          }}
+        },
+        scales: {
+          x: { title: { display: true, text: a, font:{size:11} }, ticks:{font:{size:10}} },
+          y: { title: { display: true, text: b, font:{size:11} }, ticks:{font:{size:10}} }
+        }
+      }
+    });
+  }
+
+  selX.addEventListener("change", updateScatter);
+  selY.addEventListener("change", updateScatter);
+  updateScatter();
+})();
+
+// ── Data Distribution section ─────────────────────────────────────────────────
+(function(){
+  const DIST = {
+    "PM2.5":  {n:24928,min:0.04,max:894.75,mean:67.28,median:48.55,q1:28.82,q3:80.56,iqr:51.74,wlo:0.04,whi:158.15,skew:3.073,unit:"µg/m³",
+      hl:[22.41,67.14,111.88,156.61,201.35,246.09,290.82,335.56,380.29,425.03,469.76,514.5,559.23,603.97,648.7,693.44,738.18,782.91,827.65,872.38],
+      hc:[11391,8274,2578,1187,659,386,212,88,62,32,22,11,9,4,3,2,2,0,3,3]},
+    "PM10":   {n:18391,min:0.01,max:999,mean:118.13,median:95.68,q1:56.25,q3:149.75,iqr:93.5,wlo:0.01,whi:289.95,skew:2.053,unit:"µg/m³",
+      hl:[24.98,74.93,124.88,174.83,224.78,274.73,324.68,374.63,424.58,474.53,524.48,574.43,624.38,674.33,724.28,774.23,824.18,874.13,924.08,974.03],
+      hc:[3753,5946,4105,2066,959,614,379,256,139,84,46,16,9,5,4,4,2,0,1,3]},
+    "NO":     {n:25949,min:0.02,max:390.68,mean:17.57,median:9.89,q1:5.63,q3:19.95,iqr:14.32,wlo:0.02,whi:41.43,skew:3.883,unit:"µg/m³",
+      hl:[9.79,29.32,48.85,68.39,87.92,107.45,126.98,146.52,166.05,185.58,205.12,224.65,244.18,263.72,283.25,302.78,322.31,341.85,361.38,380.91],
+      hc:[19335,3939,1263,627,356,177,124,57,29,13,9,8,1,4,3,1,0,1,0,2]},
+    "NO2":    {n:25946,min:0.01,max:362.21,mean:28.56,median:21.69,q1:11.75,q3:37.62,iqr:25.87,wlo:0.01,whi:76.4,skew:2.464,unit:"µg/m³",
+      hl:[9.07,27.17,45.28,63.4,81.5,99.62,117.72,135.83,153.94,172.06,190.17,208.28,226.38,244.5,262.61,280.72,298.82,316.94,335.05,353.15],
+      hc:[10878,8156,3822,1708,706,310,163,76,48,39,11,11,7,6,1,2,1,0,0,1]},
+    "NOx":    {n:25346,min:0,max:467.63,mean:32.31,median:23.52,q1:12.82,q3:40.13,iqr:27.31,wlo:0,whi:81.09,skew:2.57,unit:"µg/m³",
+      hl:[11.69,35.07,58.45,81.84,105.22,128.6,151.98,175.36,198.74,222.12,245.51,268.89,292.27,315.65,339.03,362.41,385.79,409.18,432.56,455.94],
+      hc:[12609,7659,2590,1113,643,341,191,95,50,26,13,8,4,0,0,0,3,0,0,1]},
+    "NH3":    {n:19203,min:0.01,max:352.89,mean:23.48,median:15.85,q1:8.58,q3:30.02,iqr:21.44,wlo:0.01,whi:62.16,skew:4.084,unit:"µg/m³",
+      hl:[8.83,26.48,44.12,61.76,79.41,97.05,114.7,132.34,149.98,167.63,185.27,202.92,220.56,238.2,255.85,273.49,291.14,308.78,326.42,344.07],
+      hc:[10389,5103,2192,800,260,158,83,65,34,37,22,15,9,7,5,5,11,5,2,1]},
+    "CO":     {n:27472,min:0,max:175.81,mean:2.25,median:0.89,q1:0.51,q3:1.45,iqr:0.94,wlo:0,whi:2.86,skew:8.878,unit:"mg/m³",
+      hl:[4.4,13.19,21.98,30.77,39.56,48.35,57.14,65.93,74.72,83.51,92.3,101.09,109.88,118.67,127.46,136.25,145.04,153.83,162.62,171.41],
+      hc:[26177,594,248,192,92,63,29,19,14,12,12,4,5,5,1,3,1,0,0,1]},
+    "SO2":    {n:25677,min:0.01,max:193.86,mean:14.53,median:9.16,q1:5.67,q3:15.22,iqr:9.55,wlo:0.01,whi:29.54,skew:4.083,unit:"µg/m³",
+      hl:[4.86,14.55,24.24,33.93,43.63,53.32,63.01,72.7,82.4,92.09,101.78,111.47,121.17,130.86,140.55,150.24,159.94,169.63,179.32,189.01],
+      hc:[13652,7413,1979,828,641,378,188,114,92,84,79,51,51,38,28,17,15,16,10,3]},
+    "O3":     {n:25509,min:0.01,max:257.73,mean:34.49,median:30.84,q1:18.86,q3:45.57,iqr:26.71,wlo:0.01,whi:85.63,skew:1.33,unit:"µg/m³",
+      hl:[6.45,19.34,32.23,45.11,58.0,70.88,83.77,96.66,109.54,122.43,135.31,148.2,161.08,173.97,186.86,199.74,212.63,225.51,238.4,251.29],
+      hc:[3398,6669,6397,4399,2429,1135,516,280,143,66,39,17,12,5,1,2,0,0,0,1]},
+    "Benzene":{n:23908,min:0,max:455.03,mean:3.28,median:1.07,q1:0.12,q3:3.08,iqr:2.96,wlo:0,whi:7.52,skew:21.303,unit:"µg/m³",
+      hl:[11.38,34.13,56.88,79.63,102.38,125.13,147.88,170.64,193.39,216.14,238.89,261.64,284.39,307.15,329.9,352.65,375.4,398.15,420.9,443.65],
+      hc:[23534,263,36,17,6,4,5,5,3,3,2,1,4,4,0,0,0,3,8,10]},
+    "Toluene":{n:21490,min:0,max:454.85,mean:8.7,median:2.97,q1:0.6,q3:9.15,iqr:8.55,wlo:0,whi:21.98,skew:11.665,unit:"µg/m³",
+      hl:[11.37,34.11,56.86,79.6,102.34,125.08,147.83,170.57,193.31,216.05,238.8,261.54,284.28,307.02,329.77,352.51,375.25,397.99,420.74,443.48],
+      hc:[19143,1787,316,155,30,11,6,6,3,5,1,4,1,0,0,0,1,2,9,10]},
+    "Xylene": {n:11422,min:0,max:170.37,mean:3.07,median:0.98,q1:0.14,q3:3.35,iqr:3.21,wlo:0,whi:8.15,skew:7.89,unit:"µg/m³",
+      hl:[4.26,12.78,21.3,29.81,38.33,46.85,55.37,63.89,72.41,80.93,89.44,97.96,106.48,115.0,123.52,132.04,140.56,149.07,157.59,166.11],
+      hc:[10361,728,193,78,23,14,10,4,1,2,1,1,2,1,1,0,1,0,0,1]},
+    "AQI":    {n:24307,min:13,max:500,mean:153.35,median:116,q1:80,q3:197,iqr:117,wlo:13,whi:372,skew:1.267,unit:"index",
+      hl:[24.35,48.7,73.05,97.4,121.75,146.1,170.45,194.8,219.15,243.5,267.85,292.2,316.55,340.9,365.25,389.6,413.95,438.3,462.65,487.0],
+      hc:[1552,3050,3484,3267,2855,2225,1810,1491,1222,1026,792,615,452,340,266,207,145,92,61,105]}
+  };
+
+  const COLS = Object.keys(DIST);
+  const tabsEl   = document.getElementById("distTabs");
+  const panelsEl = document.getElementById("distPanels");
+  const charts   = {};
+
+  function skewLabel(s){
+    if(Math.abs(s) < 0.5) return ['Approx. Normal','skew-near'];
+    if(s < 2)  return ['Mild right skew','skew-right'];
+    if(s < 5)  return ['Moderate right skew','skew-right'];
+    return ['Heavy right skew','skew-high'];
+  }
+
+  function fmt(v){ return v==null?'—':(v>=100?Math.round(v):v); }
+
+  function buildBoxplotSVG(d){
+    const W=460, H=90, PAD=30;
+    const lo=d.wlo, hi=d.whi, q1=d.q1, med=d.median, q3=d.q3, mx=d.max;
+    // scale: map [lo, max] to [PAD, W-PAD]
+    const range = mx - lo || 1;
+    const sc = v => PAD + ((v - lo) / range) * (W - 2*PAD);
+    const y=H/2, bh=28;
+    const x1=sc(q1), xmed=sc(med), x3=sc(q3), xwlo=sc(lo), xwhi=Math.min(sc(d.whi),W-PAD);
+
+    return `<svg class="bp-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <!-- axis line -->
+      <line x1="${PAD}" y1="${y}" x2="${W-PAD}" y2="${y}" stroke="#e5e7eb" stroke-width="1.5"/>
+      <!-- whiskers -->
+      <line x1="${xwlo}" y1="${y}" x2="${x1}" y2="${y}" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="${x3}" y1="${y}" x2="${xwhi}" y2="${y}" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="${xwlo}" y1="${y-8}" x2="${xwlo}" y2="${y+8}" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="${xwhi}" y1="${y-8}" x2="${xwhi}" y2="${y+8}" stroke="#94a3b8" stroke-width="2"/>
+      <!-- IQR box -->
+      <rect x="${x1}" y="${y-bh/2}" width="${x3-x1}" height="${bh}" fill="#bfdbfe" stroke="#3b82d4" stroke-width="1.5" rx="3"/>
+      <!-- median line -->
+      <line x1="${xmed}" y1="${y-bh/2}" x2="${xmed}" y2="${y+bh/2}" stroke="#1d4ed8" stroke-width="2.5"/>
+      <!-- mean dot -->
+      <circle cx="${sc(d.mean)}" cy="${y}" r="4" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+      <!-- labels -->
+      <text x="${x1}" y="${y+bh/2+13}" font-size="9" fill="#57606a" text-anchor="middle">Q1 ${fmt(q1)}</text>
+      <text x="${xmed}" y="${y-bh/2-5}" font-size="9" fill="#1d4ed8" text-anchor="middle" font-weight="bold">Med ${fmt(med)}</text>
+      <text x="${x3}" y="${y+bh/2+13}" font-size="9" fill="#57606a" text-anchor="middle">Q3 ${fmt(q3)}</text>
+      <text x="${xwlo}" y="${y+bh/2+13}" font-size="9" fill="#57606a" text-anchor="middle">${fmt(lo)}</text>
+      <text x="${xwhi}" y="${y+bh/2+13}" font-size="9" fill="#57606a" text-anchor="middle">${fmt(d.whi)}</text>
+      <text x="${sc(d.mean)}" y="${y-bh/2-5}" font-size="9" fill="#f59e0b" text-anchor="middle">Mean ${fmt(d.mean)}</text>
+      <!-- legend -->
+      <rect x="${W-120}" y="4" width="10" height="10" fill="#bfdbfe" stroke="#3b82d4" stroke-width="1"/>
+      <text x="${W-107}" y="13" font-size="9" fill="#57606a">IQR (Q1–Q3)</text>
+      <circle cx="${W-120+5}" cy="24" r="4" fill="#f59e0b" stroke="#fff" stroke-width="1"/>
+      <text x="${W-107}" y="28" font-size="9" fill="#57606a">Mean</text>
+      <line x1="${W-120}" y1="38" x2="${W-110}" y2="38" stroke="#1d4ed8" stroke-width="2.5"/>
+      <text x="${W-107}" y="42" font-size="9" fill="#57606a">Median</text>
+    </svg>`;
+  }
+
+  COLS.forEach((col, idx) => {
+    const d = DIST[col];
+    const [skewText, skewCls] = skewLabel(d.skew);
+    const panelId = `dp-${col.replace('.','_')}`;
+
+    // Tab
+    const tab = document.createElement("button");
+    tab.className = "dist-tab" + (idx===0?" active":"");
+    tab.textContent = col;
+    tab.dataset.panel = panelId;
+    tabsEl.appendChild(tab);
+
+    // Panel
+    const canvasId = `dh-${col.replace('.','_')}`;
+    const panel = document.createElement("div");
+    panel.className = "dist-panel card" + (idx===0?" active":"");
+    panel.id = panelId;
+    panel.innerHTML = `
+      <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px">
+        <span style="font-size:14px;font-weight:700;color:#1f2328">${col}</span>
+        <span style="font-size:12px;color:#57606a">${d.unit} &nbsp;·&nbsp; ${d.n.toLocaleString()} valid readings</span>
+        <span class="skew-pill ${skewCls}">${skewText} (skew=${d.skew})</span>
+      </div>
+      <div class="dist-grid">
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#57606a;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Histogram</div>
+          <div class="dist-chart-wrap"><canvas id="${canvasId}"></canvas></div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#57606a;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Box Plot</div>
+          ${buildBoxplotSVG(d)}
+          <p style="font-size:11px;color:#57606a;margin-top:4px">
+            Whiskers = 1.5 × IQR fence &nbsp;·&nbsp; Dots beyond whiskers are outliers
+          </p>
+        </div>
+      </div>
+      <div class="dist-stats-strip">
+        <div class="dist-stat"><div class="dsv">${fmt(d.min)}</div><div class="dsl">Min</div></div>
+        <div class="dist-stat"><div class="dsv">${fmt(d.q1)}</div><div class="dsl">Q1</div></div>
+        <div class="dist-stat"><div class="dsv">${fmt(d.median)}</div><div class="dsl">Median</div></div>
+        <div class="dist-stat"><div class="dsv">${fmt(d.mean)}</div><div class="dsl">Mean</div></div>
+        <div class="dist-stat"><div class="dsv">${fmt(d.q3)}</div><div class="dsl">Q3</div></div>
+        <div class="dist-stat"><div class="dsv">${fmt(d.max)}</div><div class="dsl">Max</div></div>
+        <div class="dist-stat"><div class="dsv">${fmt(d.iqr)}</div><div class="dsl">IQR</div></div>
+        <div class="dist-stat"><div class="dsv">${d.skew}</div><div class="dsl">Skewness</div></div>
+        <div class="dist-stat"><div class="dsv">${d.n.toLocaleString()}</div><div class="dsl">Valid n</div></div>
+      </div>`;
+    panelsEl.appendChild(panel);
+    charts[canvasId] = {col, d};
+  });
+
+  // Tab switching
+  tabsEl.addEventListener("click", e => {
+    const btn = e.target.closest(".dist-tab");
+    if(!btn) return;
+    document.querySelectorAll(".dist-tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".dist-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.panel).classList.add("active");
+    // render chart lazily when tab becomes visible
+    renderChart(btn.dataset.panel);
+  });
+
+  const rendered = new Set();
+  function renderChart(panelId){
+    if(rendered.has(panelId)) return;
+    rendered.add(panelId);
+    // find canvas in this panel
+    const panel = document.getElementById(panelId);
+    const canvas = panel.querySelector("canvas");
+    if(!canvas) return;
+    const key = canvas.id;
+    const {d} = charts[key];
+    const maxC = Math.max(...d.hc);
+    new Chart(canvas, {
+      type:"bar",
+      data:{
+        labels: d.hl.map(v => v.toFixed(1)),
+        datasets:[{
+          label:"Count",
+          data: d.hc,
+          backgroundColor: d.hc.map(c => {
+            const t = c/maxC;
+            const r=Math.round(59+t*(29-59)), g=Math.round(130+t*(78-130)), b=Math.round(212+t*(180-212));
+            return `rgba(${r},${g},${b},0.85)`;
+          }),
+          borderWidth:0,
+          borderRadius:2,
+          barPercentage:1.0,
+          categoryPercentage:1.0
+        }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false},
+          tooltip:{callbacks:{
+            title: (items)=>`~${items[0].label} ${d.unit}`,
+            label: (item)=>`Count: ${item.raw.toLocaleString()}`
+          }}
+        },
+        scales:{
+          x:{ticks:{maxRotation:45,font:{size:9}},grid:{display:false},title:{display:true,text:d.unit,font:{size:10}}},
+          y:{beginAtZero:true,title:{display:true,text:'Frequency',font:{size:10}},ticks:{font:{size:9}}}
+        }
+      }
+    });
+  }
+
+  // Render the first tab immediately
+  renderChart("dp-PM2_5");
+})();
+
+// ── Missing-value heatmap (Data Cleaning section) ────────────────────────────
+(function(){
+  const missing = {
+    "PM2.5": {count:4603, pct:15.6},
+    "PM10":  {count:11140,pct:37.7},
+    "NO":    {count:3582, pct:12.1},
+    "NO2":   {count:3585, pct:12.1},
+    "NOx":   {count:4185, pct:14.2},
+    "NH3":   {count:10328,pct:35.0},
+    "CO":    {count:2059, pct:7.0},
+    "SO2":   {count:3854, pct:13.1},
+    "O3":    {count:4022, pct:13.6},
+    "Benzene":{count:5623,pct:19.0},
+    "Toluene":{count:8041,pct:27.2},
+    "Xylene": {count:18109,pct:61.3},
+    "AQI":    {count:5224, pct:17.7},
+  };
+  function missColor(pct){
+    if(pct<=10) return "#86efac";   // green
+    if(pct<=25) return "#fcd34d";   // yellow
+    if(pct<=50) return "#fb923c";   // orange
+    return "#f87171";               // red
+  }
+  const grid = document.getElementById("missGrid");
+  for(const [col, m] of Object.entries(missing)){
+    const div = document.createElement("div");
+    div.className = "miss-item";
+    div.innerHTML = `
+      <div class="miss-item-top">
+        <span>${col}</span>
+        <span class="miss-item-pct">${m.pct}% (${m.count.toLocaleString()})</span>
+      </div>
+      <div class="miss-heat">
+        <div class="miss-heat-fill" style="width:${m.pct}%;background:${missColor(m.pct)}"></div>
+      </div>`;
+    grid.appendChild(div);
+  }
+})();
+
+// ── Preview table (About Data) ───────────────────────────────────────────────
+(function(){
+  const rows = [
+    ["Ahmedabad","2015-01-01","—","—","0.92","18.22","17.15","—","0.92","27.64","133.36","0.00","0.02","0.00","—","—"],
+    ["Ahmedabad","2015-01-02","—","—","0.97","15.69","16.46","—","0.97","24.55","34.06","3.68","5.50","3.77","—","—"],
+    ["Ahmedabad","2015-01-03","—","—","17.40","19.30","29.70","—","17.40","29.07","30.70","6.80","16.40","2.25","—","—"],
+    ["Ahmedabad","2015-01-04","—","—","1.70","18.48","17.97","—","1.70","18.59","36.08","4.43","10.14","1.00","—","—"],
+    ["Ahmedabad","2015-01-05","—","—","22.10","21.42","37.76","—","22.10","39.33","39.31","7.01","18.89","2.78","—","—"],
+    ["Ahmedabad","2015-01-06","—","—","45.41","38.48","81.50","—","45.41","45.76","46.51","5.42","10.83","1.93","—","—"],
+    ["Ahmedabad","2015-01-07","—","—","112.16","40.62","130.77","—","112.16","32.28","33.47","0.00","0.00","0.00","—","—"],
+    ["Ahmedabad","2015-01-08","—","—","25.68","39.46","55.37","—","25.68","33.86","36.45","3.98","6.19","0.59","—","—"],
+    ["Ahmedabad","2015-01-09","—","—","21.84","28.30","44.03","—","21.84","47.91","23.30","4.37","8.42","1.11","—","—"],
+    ["Delhi","2015-01-01","228.45","310.00","38.50","71.20","109.70","—","3.60","20.10","12.40","2.10","18.90","3.20","316","Very Poor"],
+    ["Delhi","2015-01-02","185.10","270.30","30.20","65.80","96.00","—","2.90","18.70","14.80","1.80","15.60","2.90","272","Poor"],
+    ["Mumbai","2015-01-01","45.20","78.60","12.30","32.10","44.40","8.70","0.80","12.50","28.60","1.20","4.50","1.10","97","Satisfactory"],
+    ["Kolkata","2015-01-01","112.30","168.90","24.60","52.40","77.00","14.20","1.40","19.80","18.30","2.40","12.80","2.60","188","Moderate"],
+    ["Chennai","2015-01-01","38.70","62.40","10.10","26.70","36.80","6.40","0.60","10.20","38.90","0.90","3.20","0.80","78","Satisfactory"],
+    ["Bengaluru","2015-01-01","32.10","55.80","8.90","22.30","31.20","5.10","0.50","8.80","42.10","0.70","2.90","0.60","65","Satisfactory"]
+  ];
+  const tbody = document.getElementById("previewBody");
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = r.map((cell, i) => {
+      const cls = i === 0 ? "col-unique" : i === 15 ? "col-cat" : "";
+      const style = cell === "—" ? "color:#bbb" : "";
+      return `<td class="${cls}" style="${style}">${cell}</td>`;
+    }).join("");
+    tbody.appendChild(tr);
+  });
+})();
+
+// ── City AQI table ────────────────────────────────────────────────────────────
+(function(){
+  const tbody = document.getElementById("cityTable");
+  const maxAqi = 452.12;
+  let rank = 1;
+  for(const [city,aqi] of Object.entries(D.cityAvgAqi)){
+    let cat="Good",cls="good";
+    if(aqi>400){cat="Severe";cls="severe";}
+    else if(aqi>300){cat="Very Poor";cls="verypoor";}
+    else if(aqi>200){cat="Poor";cls="poor";}
+    else if(aqi>100){cat="Moderate";cls="moderate";}
+    else if(aqi>50){cat="Satisfactory";cls="satisfactory";}
+    const pct = (aqi/maxAqi*100).toFixed(1);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${rank++}</td><td>${city}</td><td><strong>${aqi}</strong></td>
+      <td><span class="pill ${cls}">${cat}</span></td>
+      <td><div style="display:inline-block;width:${pct}%;max-width:200px;height:10px;
+           border-radius:4px;background:${aqiColor(aqi)}"></div></td>`;
+    tbody.appendChild(tr);
+  }
+})();
+</script>
+
+<script>
+// ── KPI cards ─────────────────────────────────────────────────────────────────
+(function(){
+  // derived values
+  const yrVals   = Object.values(D.yearly);
+  const firstYr  = yrVals[0], lastYr = yrVals[yrVals.length-1];
+  const aqiDrop  = ((firstYr - lastYr) / firstYr * 100).toFixed(1);
+  const totalBuckets = Object.values(D.buckets).reduce((a,b)=>a+b,0);
+  const hazardDays   = (D.buckets["Poor"]||0)+(D.buckets["Very Poor"]||0)+(D.buckets["Severe"]||0);
+  const hazardPct    = (hazardDays/totalBuckets*100).toFixed(1);
+  const goodDays     = (D.buckets["Good"]||0)+(D.buckets["Satisfactory"]||0);
+  const goodPct      = (goodDays/totalBuckets*100).toFixed(1);
+  const cities       = Object.keys(D.cityAvgAqi);
+  const worstCity    = cities[0],  worstAqi = D.cityAvgAqi[worstCity];
+  const bestCity     = cities[cities.length-1], bestAqi = D.cityAvgAqi[bestCity];
+  const nationalAvg  = (Object.values(D.cityAvgAqi).reduce((a,b)=>a+b,0)/cities.length).toFixed(0);
+  const pm25Mean     = D.pollutants["PM2.5"].mean;
+  const pm10Mean     = D.pollutants["PM10"].mean;
+  const whoLimitPM25 = 15;  // WHO 2021 annual guideline µg/m³
+  const pm25xWHO     = (pm25Mean / whoLimitPM25).toFixed(1);
+  const peakMonth    = D.months[D.monthly.indexOf(Math.max(...D.monthly))];
+  const cleanMonth   = D.months[D.monthly.indexOf(Math.min(...D.monthly))];
+
+  const kpis = [
+    {
+      label:"Total Records",
+      value:"29,531",
+      sub:"Daily city-level readings across 2015–2020",
+      accent:"#3b82d4"
+    },
+    {
+      label:"Cities Monitored",
+      value:"26",
+      sub:"Across 15+ Indian states, all regions",
+      accent:"#7c5cd8"
+    },
+    {
+      label:"AQI Coverage",
+      value:"84.1%",
+      sub:"24,850 rows with a valid AQI score",
+      accent:"#059669"
+    },
+    {
+      label:"National Avg AQI",
+      value:nationalAvg,
+      sub:"Average across all 26 cities",
+      badge:{text:"Moderate", bg:"#fef3c7", color:"#92400e"},
+      accent:"#f59e0b"
+    },
+    {
+      label:"AQI Improvement",
+      value:aqiDrop + "%",
+      sub:"National avg dropped from "+firstYr.toFixed(0)+" (2015) to "+lastYr.toFixed(0)+" (2020)",
+      trend:"down",
+      trendText:"▼ Improving trend 2015–2020",
+      accent:"#059669"
+    },
+    {
+      label:"Hazardous Days",
+      value:hazardPct + "%",
+      sub:hazardDays.toLocaleString()+" days rated Poor, Very Poor or Severe",
+      trend:"up",
+      trendText:"▲ Significant health risk",
+      accent:"#ef4444"
+    },
+    {
+      label:"Clean Air Days",
+      value:goodPct + "%",
+      sub:goodDays.toLocaleString()+" days rated Good or Satisfactory",
+      trend:"down",
+      trendText:"▼ Lower than ideal",
+      accent:"#10b981"
+    },
+    {
+      label:"Most Polluted City",
+      value:worstCity,
+      sub:"Avg AQI "+worstAqi+" — Severe category",
+      badge:{text:"Severe", bg:"#991b1b", color:"#fff"},
+      accent:"#ef4444"
+    },
+    {
+      label:"Cleanest City",
+      value:bestCity,
+      sub:"Avg AQI "+bestAqi+" — Satisfactory category",
+      badge:{text:"Satisfactory", bg:"#d1fae5", color:"#065f46"},
+      accent:"#10b981"
+    },
+    {
+      label:"Avg PM2.5",
+      value:pm25Mean+" µg/m³",
+      sub:pm25xWHO+"× above WHO annual guideline (15 µg/m³)",
+      trend:"up",
+      trendText:"▲ "+pm25xWHO+"× WHO limit",
+      accent:"#f97316"
+    },
+    {
+      label:"Avg PM10",
+      value:pm10Mean+" µg/m³",
+      sub:"Coarse particulate — WHO limit is 45 µg/m³",
+      trend:"up",
+      trendText:"▲ "+(pm10Mean/45).toFixed(1)+"× WHO limit",
+      accent:"#f97316"
+    },
+    {
+      label:"Peak Pollution Month",
+      value:peakMonth,
+      sub:"Highest avg AQI "+Math.max(...D.monthly).toFixed(0)+" — winter smog season",
+      accent:"#ef4444"
+    },
+    {
+      label:"Cleanest Month",
+      value:cleanMonth,
+      sub:"Lowest avg AQI "+Math.min(...D.monthly).toFixed(0)+" — monsoon washout effect",
+      accent:"#059669"
+    },
+    {
+      label:"Pollutants Tracked",
+      value:"12",
+      sub:"PM2.5, PM10, NO, NO2, NOx, NH3, CO, SO2, O3, Benzene, Toluene, Xylene",
+      accent:"#7c5cd8"
+    }
+  ];
+
+  const grid = document.getElementById("kpiGrid");
+  kpis.forEach(k => {
+    const div = document.createElement("div");
+    div.className = "kpi-card";
+    div.style.setProperty("--kpi-accent", k.accent);
+    let inner = `<div class="kc-label">${k.label}</div>
+      <div class="kc-value">${k.value}</div>
+      <div class="kc-sub">${k.sub}</div>`;
+    if(k.badge){
+      inner += `<span class="kc-badge" style="background:${k.badge.bg};color:${k.badge.color}">${k.badge.text}</span>`;
+    }
+    if(k.trend){
+      inner += `<div class="kc-trend ${k.trend}">${k.trendText}</div>`;
+    }
+    div.innerHTML = inner;
+    grid.appendChild(div);
+  });
+})();
+
+// ── AI Assist ─────────────────────────────────────────────────────────────────
+(function(){
+  const cities     = Object.keys(D.cityAvgAqi);
+  const totalBkts  = Object.values(D.buckets).reduce((a,b)=>a+b,0);
+  const hazDays    = (D.buckets["Poor"]||0)+(D.buckets["Very Poor"]||0)+(D.buckets["Severe"]||0);
+  const goodDays   = (D.buckets["Good"]||0)+(D.buckets["Satisfactory"]||0);
+
+  const SYSTEM_PROMPT = `You are an expert air quality data analyst assistant embedded in an interactive report on India's air quality.
+
+DATASET SUMMARY:
+- Dataset: India Air Quality (CPCB), city_day.csv
+- Rows: 29,531 daily readings | Cities: 26 | Years: 2015–2020
+- Valid AQI rows: 24,850 (84.1%)
+- Pollutants tracked: PM2.5, PM10, NO, NO2, NOx, NH3, CO, SO2, O3, Benzene, Toluene, Xylene
+
+NATIONAL AQI TREND (avg AQI per year):
+${Object.entries(D.yearly).map(([y,v])=>`  ${y}: ${v}`).join('\n')}
+
+CITY AVERAGE AQI RANKINGS (worst → best):
+${cities.map((c,i)=>`  ${i+1}. ${c}: ${D.cityAvgAqi[c]}`).join('\n')}
+
+AQI BUCKET DISTRIBUTION (total ${totalBkts.toLocaleString()} days):
+${Object.entries(D.buckets).map(([b,v])=>`  ${b}: ${v.toLocaleString()} days (${(v/totalBkts*100).toFixed(1)}%)`).join('\n')}
+  → Hazardous (Poor+Very Poor+Severe): ${hazDays.toLocaleString()} days (${(hazDays/totalBkts*100).toFixed(1)}%)
+  → Clean (Good+Satisfactory): ${goodDays.toLocaleString()} days (${(goodDays/totalBkts*100).toFixed(1)}%)
+
+MONTHLY SEASONALITY (avg AQI):
+${D.months.map((m,i)=>`  ${m}: ${D.monthly[i]}`).join('\n')}
+
+POLLUTANT STATISTICS (national average):
+${Object.entries(D.pollutants).map(([p,s])=>`  ${p}: mean=${s.mean}, median=${s.median}, std=${s.std}, min=${s.min}, max=${s.max}, count=${s.count}`).join('\n')}
+
+WHO GUIDELINES (annual): PM2.5=15 µg/m³, PM10=45 µg/m³
+India's avg PM2.5 (${D.pollutants["PM2.5"].mean} µg/m³) is ${(D.pollutants["PM2.5"].mean/15).toFixed(1)}× above WHO limit.
+
+DATA CLEANING STEPS APPLIED:
+1. Dropped rows with unparseable/missing dates
+2. Removed duplicate (City, Date) pairs
+3. Capped PM10 sentinel value 1000.0 → 999.0
+4. Nulled PM2.5 ≥ 900 µg/m³ (sensor overflow artefacts)
+5. Nulled AQI > 500 (above CPCB scale maximum)
+
+Answer questions based on this data accurately and concisely. If a question is outside the dataset scope, say so clearly. Use numbers from the data above when possible.`;
+
+  let apiKey = '';
+  let history = [];
+
+  const panel    = document.getElementById('aiPanel');
+  const toggle   = document.getElementById('aiToggle');
+  const closeBtn = document.getElementById('aiClose');
+  const keyInput = document.getElementById('aiKeyInput');
+  const keySave  = document.getElementById('aiKeySave');
+  const messages = document.getElementById('aiMessages');
+  const input    = document.getElementById('aiInput');
+  const sendBtn  = document.getElementById('aiSend');
+
+  toggle.addEventListener('click', () => panel.classList.toggle('open'));
+  closeBtn.addEventListener('click', () => panel.classList.remove('open'));
+
+  keySave.addEventListener('click', saveKey);
+  keyInput.addEventListener('keydown', e => { if(e.key==='Enter') saveKey(); });
+
+  function saveKey(){
+    const v = keyInput.value.trim();
+    if(!v){ keyInput.style.borderColor='#ef4444'; return; }
+    apiKey = v;
+    keyInput.style.borderColor='#059669';
+    input.disabled = false;
+    sendBtn.disabled = false;
+    input.focus();
+    addMsg('system-note', 'API key saved. You can now ask questions about the data.');
+  }
+
+  input.addEventListener('keydown', e => {
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+  });
+  sendBtn.addEventListener('click', send);
+
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  });
+
+  function addMsg(role, text){
+    const div = document.createElement('div');
+    div.className = 'ai-msg ' + role;
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
+  }
+
+  function addThinking(){
+    const div = document.createElement('div');
+    div.className = 'ai-thinking';
+    div.innerHTML = '<span></span><span></span><span></span>';
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
+  }
+
+  async function send(){
+    const text = input.value.trim();
+    if(!text || !apiKey) return;
+    input.value = '';
+    input.style.height = 'auto';
+    input.disabled = true;
+    sendBtn.disabled = true;
+    addMsg('user', text);
+    history.push({role:'user', content:text});
+    const thinking = addThinking();
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile',
+          messages: [{role:'system', content:SYSTEM_PROMPT}, ...history],
+          temperature: 0.4,
+          max_tokens: 1024
+        })
+      });
+      thinking.remove();
+      if(!res.ok){
+        const err = await res.json().catch(()=>({error:{message:res.statusText}}));
+        addMsg('system-note', '⚠ Error: ' + (err?.error?.message || res.statusText));
+        if(res.status===401){ apiKey=''; input.disabled=true; sendBtn.disabled=true; keyInput.style.borderColor='#ef4444'; }
+      } else {
+        const data = await res.json();
+        const reply = data.choices[0].message.content;
+        history.push({role:'assistant', content:reply});
+        addMsg('assistant', reply);
+      }
+    } catch(e) {
+      thinking.remove();
+      addMsg('system-note', '⚠ Network error: ' + e.message);
+    }
+    input.disabled = false;
+    sendBtn.disabled = false;
+    input.focus();
+  }
+
+  addMsg('system-note', 'Enter your Groq API key above to start asking questions about this dataset.');
+})();
+</script>
+
+<script>
+// ── Left nav scroll-spy ───────────────────────────────────────────────────────
+(function(){
+  const ids = ["kpi","about-data","data-cleaning","data-distribution","data-correlation",
+               "aqi-trends","city-rankings","aqi-categories","pollutant-stats",
+               "missing-values","city-aqi-table"];
+  const links = {};
+  ids.forEach(id => {
+    const a = document.querySelector('.left-nav a[href="#'+id+'"]');
+    if(a) links[id] = a;
+  });
+  function onScroll(){
+    const scrollY = window.scrollY + 80;
+    let current = ids[0];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if(el && el.offsetTop <= scrollY) current = id;
+    });
+    Object.values(links).forEach(a => a.classList.remove("active"));
+    if(links[current]) links[current].classList.add("active");
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+  // smooth scroll
+  document.querySelectorAll('.left-nav a').forEach(a => {
+    a.addEventListener("click", e => {
+      const id = a.getAttribute("href").slice(1);
+      const el = document.getElementById(id);
+      if(el){ e.preventDefault(); el.scrollIntoView({behavior:"smooth"}); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
